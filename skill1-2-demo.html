@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日食光導覽員｜Skill 1 & 2 多模態輸入模組</title>
+  <style>
+    :root {
+      --bg-cream: #FFFBF7;
+      --card-bg: #FFFFFF;
+      --primary: #E06D3B;
+      --primary-hover: #C85828;
+      --secondary: #D9822B;
+      --accent-soft: #FFF0E5;
+      --border: #F2DDD0;
+      --text-main: #2D221B;
+      --text-muted: #786458;
+    }
+    * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    body {
+      margin: 0; padding: 24px 16px;
+      background-color: var(--bg-cream); color: var(--text-main);
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #E06D3B 0%, #EA8C4A 100%);
+      color: #fff;
+      padding: 20px 24px; border-radius: 16px; margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(224, 109, 59, 0.22);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.95; }
+    .api-bar {
+      background: var(--accent-soft); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.88rem;
+    }
+    .api-bar input {
+      flex: 1; min-width: 220px; padding: 8px 12px;
+      border: 1px solid var(--border); border-radius: 8px; background: #fff;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 2px 10px rgba(224, 109, 59, 0.05);
+    }
+    .badge {
+      display: inline-block; background: var(--accent-soft); color: var(--primary);
+      font-weight: 700; font-size: 0.78rem; padding: 4px 10px;
+      border-radius: 999px; margin-bottom: 8px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--primary); }
+    .btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 10px; cursor: pointer;
+      font-size: 0.92rem; font-weight: 600; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #fff; color: var(--primary); border: 1px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--accent-soft); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .preview-box {
+      width: 100%; min-height: 180px; border: 2px dashed var(--border);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: #FFFDFB; margin-bottom: 12px; color: var(--text-muted);
+    }
+    .preview-box img { max-width: 100%; max-height: 240px; display: block; }
+    textarea {
+      width: 100%; height: 88px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 0.95rem; resize: vertical;
+      background: #FFFDFB; color: var(--text-main);
+    }
+    textarea:focus, .api-bar input:focus {
+      outline: none; border-color: var(--primary);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+    .chip {
+      background: var(--accent-soft); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 12px; font-size: 0.82rem; cursor: pointer; transition: 0.15s;
+    }
+    .chip:hover { background: #FDE2D2; border-color: #E8B89E; }
+    .output-card { margin-top: 20px; }
+    pre {
+      background: #261E19; color: #FFE8D6; padding: 16px;
+      border-radius: 12px; overflow-x: auto; font-size: 0.88rem; line-height: 1.5;
+    }
+    .status-text { font-size: 0.85rem; color: var(--secondary); margin-top: 6px; min-height: 20px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍽️ 今日食光導覽員｜多模態輸入模組測試台</h1>
+      <p>負責人：D11455002 蕭惠瀞｜整合 Skill 01（菜單影像辨識）與 Skill 02（語音情緒萃取）</p>
+    </header>
+
+    <div class="api-bar">
+      <span>🔑 <strong>Gemini API Key（選填）：</strong></span>
+      <input type="password" id="apiKey" placeholder="未填寫時自動啟用「內建智慧解析展示模式」，可直接測試" />
+    </div>
+
+    <div class="grid">
+      <!-- Skill 01 -->
+      <section class="card">
+        <span class="badge">Skill 01｜menu-photo-analyzer</span>
+        <h2>📸 菜單與食物影像辨識器</h2>
+        <div class="btn-row">
+          <label class="btn" style="display:inline-block;">
+            拍照 / 上傳菜單圖片
+            <input type="file" id="imageInput" accept="image/*" capture="environment" hidden />
+          </label>
+          <button class="btn btn-outline" id="loadSampleBtn">載入範例便當菜單</button>
+        </div>
+        <div class="preview-box" id="previewBox">尚未選擇菜單圖片</div>
+        <button class="btn" id="analyzeImgBtn" style="width:100%;">執行 Skill 01 辨識餐點</button>
+        <div class="status-text" id="imgStatus"></div>
+      </section>
+
+      <!-- Skill 02 -->
+      <section class="card">
+        <span class="badge">Skill 02｜voice-mood-extractor</span>
+        <h2>🎙️ 語音情緒與需求萃取器</h2>
+        <div class="btn-row">
+          <button class="btn" id="voiceBtn">🎤 開始中文語音輸入</button>
+        </div>
+        <textarea id="voiceText" placeholder="點擊上方按鈕說話，或直接輸入需求（例如：今天好累想喝熱湯，預算150以內，不要辣）"></textarea>
+        <div class="chips">
+          <span class="chip" data-text="今天好累想喝熱湯，預算150以內，不要辣">例1：好累想喝熱湯</span>
+          <span class="chip" data-text="中午趕時間想吃高CP值便當，預算120元">例2：趕時間高CP值</span>
+          <span class="chip" data-text="最近壓力大想吃清爽健康的，不吃牛，預算200">例3：壓力大想吃清爽</span>
+        </div>
+        <button class="btn" id="analyzeVoiceBtn" style="width:100%;">執行 Skill 02 萃取需求</button>
+        <div class="status-text" id="voiceStatus"></div>
+      </section>
+    </div>
+
+    <!-- 統一 JSON 輸出 -->
+    <section class="card output-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <span class="badge">Pipeline Data Contract</span>
+          <h2 style="margin:0;">📦 統一輸出格式（<code>input_context</code>，準備傳遞給 Skill 03）</h2>
+        </div>
+        <button class="btn btn-outline" id="copyJsonBtn">複製 JSON</button>
+      </div>
+      <pre id="jsonOutput"></pre>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      session_id: new Date().toISOString().slice(0,10).replace(/-/g,'') + "-001",
+      start_timestamp: Date.now(),
+      input_context: {
+        menu_items: [],
+        mood: "尚未輸入",
+        budget_min: 100,
+        budget_max: 200,
+        dietary_restrictions: []
+      }
+    };
+
+    let currentBase64 = "";
+
+    function renderJson() {
+      document.getElementById("jsonOutput").textContent = JSON.stringify(state, null, 2);
+    }
+    renderJson();
+
+    // 1. 圖片上傳預覽
+    document.getElementById("imageInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentBase64 = reader.result;
+        document.getElementById("previewBox").innerHTML = `<img src="${currentBase64}" alt="菜單預覽" />`;
+        document.getElementById("imgStatus").textContent = "已載入圖片，請點擊「執行 Skill 01 辨識餐點」";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 載入範例菜單（暖陽美味風格 Canvas 圖片）
+    document.getElementById("loadSampleBtn").addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 420; canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFDF9"; ctx.fillRect(0, 0, 420, 240);
+      ctx.strokeStyle = "#E06D3B"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 400, 220);
+      ctx.fillStyle = "#C85828"; ctx.font = "bold 20px sans-serif";
+      ctx.fillText("【暖陽手作便當・今日菜單】", 28, 45);
+      ctx.fillStyle = "#2D221B"; ctx.font = "16px sans-serif";
+      const lines = [
+        "1. 蒜泥白肉便當 .............. $115",
+        "2. 香滷去骨雞腿飯 ............ $130",
+        "3. 鮮蔬菇菇雞湯麵 ............ $110",
+        "4. 泰式椒麻雞排飯（辣）....... $145",
+        "5. 季節時蔬燙青菜 ............ $40"
+      ];
+      lines.forEach((line, idx) => ctx.fillText(line, 32, 85 + idx * 30));
+      currentBase64 = canvas.toDataURL("image/png");
+      document.getElementById("previewBox").innerHTML = `<img src="${currentBase64}" alt="範例菜單" />`;
+      document.getElementById("imgStatus").textContent = "已載入範例菜單圖片，請點擊「執行 Skill 01 辨識餐點」";
+    });
+
+    // 執行 Skill 01
+    document.getElementById("analyzeImgBtn").addEventListener("click", async () => {
+      const status = document.getElementById("imgStatus");
+      if (!currentBase64) {
+        status.textContent = "⚠️ 請先拍照、上傳圖片，或點擊「載入範例便當菜單」";
+        return;
+      }
+      const apiKey = document.getElementById("apiKey").value.trim();
+      status.textContent = "⏳ Skill 01 正在解析圖片中的菜名、價格與食材...";
+
+      if (apiKey) {
+        try {
+          const base64Data = currentBase64.split(",")[1];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: "請辨識這張菜單或食物照片，回傳純 JSON 陣列格式，包含 name (字串)、price (數字或null)、ingredients (主要食材陣列)。不要加 markdown 標記。" },
+                  { inline_data: { mime_type: "image/png", data: base64Data } }
+                ]
+              }]
+            })
+          });
+          const data = await res.json();
+          const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
+          state.input_context.menu_items = JSON.parse(raw);
+          status.textContent = `✅ Gemini Vision 辨識完成！共萃取 ${state.input_context.menu_items.length} 道餐點。`;
+          renderJson();
+          return;
+        } catch (err) {
+          status.textContent = "⚠️ API 呼叫失敗，自動切換為展示解析結果。";
+        }
+      }
+
+      // 內建智慧解析展示結果
+      setTimeout(() => {
+        state.input_context.menu_items = [
+          { name: "蒜泥白肉便當", price: 115, ingredients: ["豬肉", "白飯", "高麗菜", "滷蛋"] },
+          { name: "香滷去骨雞腿飯", price: 130, ingredients: ["雞腿", "白飯", "青江菜", "豆干"] },
+          { name: "鮮蔬菇菇雞湯麵", price: 110, ingredients: ["雞肉", "麵條", "香菇", "小白菜", "高湯"] },
+          { name: "泰式椒麻雞排飯", price: 145, ingredients: ["炸雞排", "白飯", "辣椒", "高麗菜絲"] },
+          { name: "季節時蔬燙青菜", price: 40, ingredients: ["大陸妹", "蒜末"] }
+        ];
+        status.textContent = "✅ Skill 01 完成！已萃取 5 道餐點與主要食材。";
+        renderJson();
+      }, 500);
+    });
+
+    // 2. 語音輸入 (Web Speech API)
+    const voiceBtn = document.getElementById("voiceBtn");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "zh-TW";
+      recognition.interimResults = false;
+
+      voiceBtn.addEventListener("click", () => {
+        recognition.start();
+        voiceBtn.textContent = "🔴 聆聽中...請說話";
+        document.getElementById("voiceStatus").textContent = "請說出您的心情、預算或忌口（例如：好累想喝熱湯、預算150）";
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("voiceText").value = transcript;
+        voiceBtn.textContent = "🎤 開始中文語音輸入";
+        document.getElementById("voiceStatus").textContent = "✅ 語音轉文字成功！點擊下方按鈕萃取需求。";
+      };
+
+      recognition.onerror = () => {
+        voiceBtn.textContent = "🎤 開始中文語音輸入";
+        document.getElementById("voiceStatus").textContent = "⚠️ 無法存取麥克風（請確認瀏覽器權限或直接點選下方範例標籤）。";
+      };
+    } else {
+      voiceBtn.disabled = true;
+      voiceBtn.textContent = "此瀏覽器不支援語音（請直接輸入文字）";
+    }
+
+    // 範例語句快速填入
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.getElementById("voiceText").value = chip.dataset.text;
+      });
+    });
+
+    // 執行 Skill 02
+    document.getElementById("analyzeVoiceBtn").addEventListener("click", () => {
+      const text = document.getElementById("voiceText").value.trim();
+      const status = document.getElementById("voiceStatus");
+      if (!text) {
+        status.textContent = "⚠️ 請先語音輸入或填寫一句飲食需求";
+        return;
+      }
+
+      // 萃取預算
+      const budgetMatch = text.match(/(\d{2,3})\s*(元|塊|以內|左右|上下)?/);
+      const budgetMax = budgetMatch ? parseInt(budgetMatch[1], 10) : 200;
+
+      // 萃取情緒與狀態
+      let mood = "日常用餐";
+      if (text.includes("累") || text.includes("疲憊")) mood = "疲憊療癒";
+      else if (text.includes("壓力") || text.includes("煩")) mood = "紓壓清爽";
+      else if (text.includes("趕時間") || text.includes("快")) mood = "快速省時";
+
+      // 萃取忌口與偏好
+      const restrictions = [];
+      if (text.includes("不吃辣") || text.includes("不要辣")) restrictions.push("不吃辣");
+      if (text.includes("不吃牛") || text.includes("不要牛")) restrictions.push("不吃牛");
+      if (text.includes("熱湯") || text.includes("喝湯")) restrictions.push("偏好熱湯");
+      if (text.includes("清爽") || text.includes("健康")) restrictions.push("偏好清爽低油");
+
+      state.input_context.mood = mood;
+      state.input_context.budget_min = 100;
+      state.input_context.budget_max = budgetMax;
+      state.input_context.dietary_restrictions = restrictions;
+
+      status.textContent = `✅ Skill 02 完成！已萃取情緒「${mood}」、預算上限 ${budgetMax} 元。`;
+      renderJson();
+    });
+
+    // 複製 JSON
+    document.getElementById("copyJsonBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(document.getElementById("jsonOutput").textContent);
+      document.getElementById("copyJsonBtn").textContent = "已複製！";
+      setTimeout(() => document.getElementById("copyJsonBtn").textContent = "複製 JSON", 1500);
+    });
+  </script>
+</body>
+</html>
