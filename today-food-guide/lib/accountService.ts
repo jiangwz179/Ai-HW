@@ -71,6 +71,22 @@ function runMemory(cmd: Cmd): any {
       memory.set(key, { v: String(n), exp: alive?.exp });
       return n;
     }
+    case 'LPUSH': {
+      const list = alive ? JSON.parse(alive.v) : [];
+      list.unshift(...rest.reverse());
+      memory.set(key, { v: JSON.stringify(list) });
+      return list.length;
+    }
+    case 'LTRIM': {
+      const list = alive ? JSON.parse(alive.v) : [];
+      memory.set(key, { v: JSON.stringify(list.slice(Number(rest[0]), Number(rest[1]) + 1)) });
+      return 'OK';
+    }
+    case 'LRANGE': {
+      const list = alive ? JSON.parse(alive.v) : [];
+      const end = Number(rest[1]);
+      return list.slice(Number(rest[0]), end < 0 ? undefined : end + 1);
+    }
     case 'EXPIRE':
       if (alive) alive.exp = now + Number(rest[0]) * 1000;
       return 1;
@@ -229,4 +245,67 @@ export function toErrorResponse(err: any) {
 export function bearer(headers: any): string | undefined {
   const h = headers?.authorization || headers?.Authorization;
   return typeof h === 'string' && h.startsWith('Bearer ') ? h.slice(7) : undefined;
+}
+
+// ---- 意見回饋（所有使用者集中統計）----
+export const FEEDBACK_LIMIT = 2000; // 最多保留最新 2000 筆，每筆不到 0.5KB，總共不到 1MB
+
+const score = (v: any) => {
+  const n = Math.round(Number(v));
+  if (!(n >= 1 && n <= 5)) throw new AccountError('分數要在 1 到 5 之間。');
+  return n;
+};
+
+export async function addFeedback(body: any, token: string | undefined) {
+  let userId: string | undefined;
+  try {
+    userId = token ? await userFromToken(token) : undefined;
+  } catch {
+    userId = undefined;
+  }
+  const entry = {
+    t: Date.now(),
+    u: score(body?.usefulnessScore),
+    e: score(body?.easeOfUseScore),
+    o: score(body?.reducesOverloadScore),
+    c: str(body?.comment, 200),
+    id: userId,
+  };
+  await redis(['LPUSH', 'feedback', JSON.stringify(entry)]);
+  await redis(['LTRIM', 'feedback', 0, FEEDBACK_LIMIT - 1]);
+  return { ok: true };
+}
+
+/** 只有 FEEDBACK_ADMIN_IDS 裡列出的帳號（用逗號分隔）可以看所有人的回饋 */
+export async function listFeedback(token: string | undefined) {
+  const id = await userFromToken(token);
+  const admins = (process.env.FEEDBACK_ADMIN_IDS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (!admins.length) {
+    throw new AccountError('還沒設定管理者。請在 Vercel 加上環境變數 FEEDBACK_ADMIN_IDS，值填你的帳號代碼。', 403);
+  }
+  if (!admins.includes(id)) throw new AccountError('只有管理者可以看所有人的回饋。', 403);
+  const raw: string[] = (await redis(['LRANGE', 'feedback', 0, -1])) || [];
+  const items = raw.map((r) => {
+    try {
+      return JSON.parse(r);
+    } catch {
+      return null;
+    }
+  }).filter(Boolean);
+  const avg = (k: 'u' | 'e' | 'o') =>
+    items.length ? Math.round((items.reduce((a: number, b: any) => a + b[k], 0) / items.length) * 10) / 10 : 0;
+  return {
+    count: items.length,
+    averages: { usefulness: avg('u'), easeOfUse: avg('e'), reducesOverload: avg('o') },
+    distribution: (['u', 'e', 'o'] as const).map((k) =>
+      [1, 2, 3, 4, 5].map((n) => items.filter((it: any) => it[k] === n).length)
+    ),
+    comments: items
+      .filter((it: any) => it.c)
+      .slice(0, 300)
+      .map((it: any) => ({ time: it.t, text: it.c, scores: [it.u, it.e, it.o] })),
+  };
 }

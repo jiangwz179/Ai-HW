@@ -7,6 +7,8 @@ interface TamSurveyModalProps {
   entries: TamSurveyEntry[];
   onClose: () => void;
   onSubmit: (entry: TamSurveyEntry) => void;
+  /** 登入後顯示「查看所有人的回饋」（只有管理者看得到內容） */
+  onOpenReport?: () => void;
 }
 
 export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
@@ -14,6 +16,7 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
   entries,
   onClose,
   onSubmit,
+  onOpenReport,
 }) => {
   const [usefulness, setUsefulness] = useState(5);
   const [easeOfUse, setEaseOfUse] = useState(5);
@@ -110,7 +113,7 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
         <form onSubmit={handleSave} className="p-5 overflow-y-auto space-y-4">
           {avgStats && (
             <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-3 flex items-center justify-between text-xs">
-              <span className="text-cyan-200 font-bold">已收集 {avgStats.count} 份體驗回饋</span>
+              <span className="text-cyan-200 font-bold">這台裝置送出過 {avgStats.count} 份回饋</span>
               <span className="font-mono text-cyan-300">
                 有用性 {avgStats.pu} / 易用性 {avgStats.peou} / 減負 {avgStats.overload}
               </span>
@@ -145,7 +148,8 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
             <textarea
               rows={2}
               value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              onChange={(e) => setComment(e.target.value.slice(0, 200))}
+              maxLength={200}
               placeholder="例如：喜歡我的餐盤小知識、希望之後可支援更多飲料店菜單..."
               className="w-full bg-slate-900 border border-slate-700 rounded-2xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400 resize-none"
             />
@@ -164,6 +168,16 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
           >
             送出回饋
           </button>
+
+          {onOpenReport && (
+            <button
+              type="button"
+              onClick={onOpenReport}
+              className="w-full py-2 rounded-xl text-xs text-slate-400 hover:text-white border border-slate-700 hover:bg-slate-800 transition"
+            >
+              查看所有人的回饋統計（管理者）
+            </button>
+          )}
         </form>
       </div>
     </div>
