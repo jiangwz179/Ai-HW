@@ -34,7 +34,7 @@ export const cpScore = (
 
 export type BudgetLight = '綠燈安全' | '黃燈提醒' | '紅燈超支';
 
-const startOfWeek = (now = new Date()) => {
+export const startOfWeek = (now = new Date()) => {
   const d = new Date(now);
   const day = (d.getDay() + 6) % 7; // Monday = 0
   d.setHours(0, 0, 0, 0);
