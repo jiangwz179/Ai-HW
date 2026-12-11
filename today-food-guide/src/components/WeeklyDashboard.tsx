@@ -26,6 +26,7 @@ import { WeeklyReport } from './WeeklyReport';
 interface WeeklyDashboardProps {
   logs: DietLogEntry[];
   decisions?: DecisionEntry[];
+  storageNote?: string;
   budgetMax?: number;
   onDeleteOne: (id: string) => void;
   onEdit?: (entry: DietLogEntry) => void;
@@ -37,6 +38,7 @@ interface WeeklyDashboardProps {
 export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
   logs,
   decisions = [],
+  storageNote = '紀錄只存在你的瀏覽器裡',
   budgetMax = 150,
   onDeleteOne,
   onEdit,
@@ -346,7 +348,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
       <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-black text-white">用餐紀錄（共 {logs.length} 筆）</h3>
-          <span className="text-[11px] text-slate-500">紀錄只存在你的瀏覽器裡</span>
+          <span className="text-[11px] text-slate-500">{storageNote}</span>
         </div>
 
         {logs.length === 0 ? (

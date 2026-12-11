@@ -44,6 +44,17 @@ import { WeeklyDashboard } from './components/WeeklyDashboard';
 import { MealRecorder } from './components/MealRecorder';
 import { ImageCropper } from './components/ImageCropper';
 import { EntryEditor } from './components/EntryEditor';
+import { AccountModal } from './components/AccountModal';
+import {
+  AuthState,
+  accountRequest,
+  fetchCloudDiary,
+  loadAuth,
+  logoutRequest,
+  mergeWithLocalImages,
+  pushCloudDiary,
+  saveAuth,
+} from './utils/cloud';
 import { TamSurveyModal } from './components/TamSurveyModal';
 import {
   BUDGET_MAX,
@@ -143,6 +154,12 @@ export default function App() {
   const [inputMode, setInputMode] = useState<'photo' | 'nophoto'>('photo');
   const [editingEntry, setEditingEntry] = useState<DietLogEntry | null>(null);
 
+  // 帳號與雲端同步
+  const [auth, setAuth] = useState<AuthState | null>(() => loadAuth());
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<'local' | 'syncing' | 'synced' | 'error'>('local');
+  const cloudReadyRef = useRef(false);
+
   // Module 3: Analysis & 3-Option Recommendation [4][5][6]
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [loadingStep, setLoadingStep] = useState<number>(1);
@@ -201,6 +218,95 @@ export default function App() {
 
     loadPresetSample('chickenBento');
   }, []);
+
+  const persistLocal = (logs: DietLogEntry[]) => {
+    try {
+      localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify(logs));
+    } catch {
+      // 空間滿了就只留在記憶體
+    }
+  };
+
+  // 從雲端載入這個帳號的紀錄；雲端是空的而這台裝置有自己的紀錄，就把它們上傳
+  const syncFromCloud = async (a: AuthState, localLogs: DietLogEntry[]) => {
+    cloudReadyRef.current = false;
+    setSyncStatus('syncing');
+    try {
+      const { logs } = await fetchCloudDiary(a.token);
+      const mine = localLogs.filter((l) => !l.isDemo);
+      let next: DietLogEntry[];
+      if (logs.length === 0 && mine.length > 0) {
+        await pushCloudDiary(a.token, mine);
+        next = mine;
+      } else {
+        next = mergeWithLocalImages(logs, localLogs).sort((x, y) => y.timestamp - x.timestamp);
+      }
+      setDietLogs(next);
+      persistLocal(next);
+      cloudReadyRef.current = true;
+      setSyncStatus('synced');
+    } catch (err: any) {
+      if (err?.status === 401) {
+        saveAuth(null);
+        setAuth(null);
+        setSyncStatus('local');
+        showToast('登入已過期，請重新登入。');
+      } else {
+        setSyncStatus('error');
+        showToast(err?.message || '雲端紀錄暫時載入不了。');
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (auth) {
+      let local: DietLogEntry[] = [];
+      try {
+        local = JSON.parse(localStorage.getItem(DIET_LOG_STORAGE_KEY) || '[]');
+      } catch {
+        // ignore
+      }
+      syncFromCloud(auth, local);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 登入中：紀錄有變動就在 1.5 秒後存到雲端
+  useEffect(() => {
+    if (!auth || !cloudReadyRef.current) return;
+    setSyncStatus('syncing');
+    const t = setTimeout(() => {
+      pushCloudDiary(auth.token, dietLogs)
+        .then(() => setSyncStatus('synced'))
+        .catch((err) => {
+          setSyncStatus('error');
+          showToast(err?.message || '雲端儲存失敗，紀錄先留在這台裝置。');
+        });
+    }, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dietLogs, auth]);
+
+  const handleAccountSubmit = async (mode: 'login' | 'register', id: string, password: string) => {
+    const a = await accountRequest(mode, id, password);
+    saveAuth(a);
+    setAuth(a);
+    setIsAccountOpen(false);
+    showToast(mode === 'register' ? `歡迎，${a.id}！帳號建立好了。` : `歡迎回來，${a.id}！`);
+    await syncFromCloud(a, dietLogs);
+  };
+
+  const handleLogout = async () => {
+    if (auth) logoutRequest(auth.token);
+    cloudReadyRef.current = false;
+    saveAuth(null);
+    setAuth(null);
+    setSyncStatus('local');
+    // 登出後清掉這台裝置上的紀錄，避免下一個人看到（雲端還有一份）
+    setDietLogs([]);
+    persistLocal([]);
+    showToast('已登出，你的紀錄都還在雲端。');
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -639,6 +745,40 @@ ${recsText}
               )}
             </div>
 
+            {/* Account */}
+            {auth ? (
+              <div className="flex items-center gap-1">
+                <span
+                  className="text-xs bg-slate-800 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 flex items-center gap-1.5"
+                  title={
+                    syncStatus === 'synced'
+                      ? '紀錄已存到雲端'
+                      : syncStatus === 'syncing'
+                      ? '正在存到雲端…'
+                      : '雲端暫時連不上，紀錄先存在這台裝置'
+                  }
+                >
+                  {syncStatus === 'synced' ? '☁️' : syncStatus === 'syncing' ? '⏳' : '⚠️'}
+                  <span className="max-w-[90px] truncate">{auth.id}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="text-xs text-slate-400 hover:text-white px-2 py-2"
+                >
+                  登出
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsAccountOpen(true)}
+                className="text-xs bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 px-3 py-2 rounded-xl border border-cyan-500/40 transition"
+              >
+                登入／註冊
+              </button>
+            )}
+
             {/* TAM Survey Button */}
             <button
               type="button"
@@ -702,6 +842,13 @@ ${recsText}
           <WeeklyDashboard
             logs={dietLogs}
             decisions={decisions}
+            storageNote={
+              auth
+                ? syncStatus === 'error'
+                  ? '⚠️ 雲端暫時連不上，先存在這台裝置'
+                  : `☁️ 已存到 ${auth.id} 的雲端帳號`
+                : '紀錄只存在這台裝置，登入後可存到雲端'
+            }
             budgetMax={BUDGET_MAX[budget]}
             onEdit={(entry) => setEditingEntry(entry)}
             onDeleteOne={(id) => {
@@ -714,8 +861,12 @@ ${recsText}
               localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify([]));
             }}
             onRestoreDemo={() => {
-              setDietLogs(SEED_DIET_LOGS);
-              localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify(SEED_DIET_LOGS));
+              // 保留自己的紀錄，只把示範資料加進來（示範資料不會上傳雲端）
+              const merged = [...dietLogs.filter((l) => !l.isDemo), ...SEED_DIET_LOGS].sort(
+                (x, y) => y.timestamp - x.timestamp
+              );
+              setDietLogs(merged);
+              persistLocal(merged);
               showToast('已恢復 4 筆示範外食週紀錄。');
             }}
             onInspectLog={(entry) => {
@@ -1467,6 +1618,12 @@ ${recsText}
           setCropSrc(null);
           applyCroppedImage(dataUrl);
         }}
+      />
+
+      <AccountModal
+        isOpen={isAccountOpen}
+        onClose={() => setIsAccountOpen(false)}
+        onSubmit={handleAccountSubmit}
       />
 
       <EntryEditor
