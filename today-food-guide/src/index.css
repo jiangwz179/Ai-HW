@@ -1,17 +1,61 @@
 @import "tailwindcss";
 
+/* 溫馨文青風：米白紙張底色、咖啡色文字、陶土橘與鼠尾草綠點綴 */
+@theme {
+  --color-white: #3b2f26;
+  --color-slate-50: #2e241d;
+  --color-slate-100: #3b2f26;
+  --color-slate-200: #4a3b2f;
+  --color-slate-300: #5c4b3d;
+  --color-slate-400: #7a6857;
+  --color-slate-500: #8f7e6b;
+  --color-slate-600: #b9a892;
+  --color-slate-700: #e2d5c2;
+  --color-slate-800: #ece2d3;
+  --color-slate-900: #fbf6ee;
+  --color-slate-950: #fffdf8;
+
+  --color-cyan-200: #9c4a28;
+  --color-cyan-300: #a9552f;
+  --color-cyan-400: #b9643a;
+  --color-cyan-500: #c4703f;
+  --color-cyan-600: #a9552f;
+
+  --color-emerald-300: #4f7a33;
+  --color-emerald-400: #5f8a3e;
+  --color-emerald-500: #7fa65a;
+  --color-emerald-600: #4f7a33;
+
+  --color-amber-300: #94661c;
+  --color-amber-400: #a97722;
+  --color-amber-500: #c99a3d;
+
+  --color-pink-300: #9a4848;
+  --color-pink-400: #a85454;
+  --color-pink-500: #c06b6b;
+  --color-rose-300: #9a4848;
+  --color-rose-400: #a85454;
+  --color-rose-500: #c06b6b;
+
+  --color-sky-400: #6f8aa0;
+  --color-blue-500: #6f8aa0;
+  --color-purple-300: #7d6a8a;
+}
+
 @layer base {
   :root {
     --font-sans: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-    --font-display: 'Tourney', cursive, sans-serif;
+    --font-display: 'Noto Serif TC', serif;
     --font-mono: 'JetBrains Mono', monospace;
   }
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #07080e;
-  color: #f1f5f9;
+  background-color: #faf6ef;
+  color: #3b2f26;
+  background-image: radial-gradient(rgba(124, 146, 96, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 .font-display {
@@ -24,39 +68,40 @@ body {
 
 /* Custom Neon Glow Text */
 .text-glow-pink {
-  text-shadow: 0 0 5px #ff007f, 0 0 15px #ff007f, 0 0 30px #ff007f;
+  text-shadow: none;
 }
 .text-glow-cyan {
-  text-shadow: 0 0 5px #00f3ff, 0 0 15px #00f3ff, 0 0 30px #00f3ff;
+  text-shadow: none;
 }
 .text-glow-yellow {
-  text-shadow: 0 0 5px #ffe600, 0 0 15px #ffe600;
+  text-shadow: none;
 }
 
 /* Neon Box Shadows */
 .shadow-neon-pink {
-  box-shadow: 0 0 15px rgba(255, 0, 127, 0.5), 0 0 30px rgba(255, 0, 127, 0.25);
+  box-shadow: 0 6px 18px rgba(120, 80, 50, 0.12);
 }
 .shadow-neon-cyan {
-  box-shadow: 0 0 15px rgba(0, 243, 255, 0.5), 0 0 30px rgba(0, 243, 255, 0.25);
+  box-shadow: 0 6px 18px rgba(120, 80, 50, 0.12);
 }
 .shadow-neon-yellow {
-  box-shadow: 0 0 15px rgba(255, 230, 0, 0.5), 0 0 30px rgba(255, 230, 0, 0.25);
+  box-shadow: 0 6px 18px rgba(120, 80, 50, 0.12);
 }
 
 /* Neon Border Glow */
 .border-glow-cyan {
-  box-shadow: 0 0 12px rgba(0, 243, 255, 0.4), inset 0 0 12px rgba(0, 243, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(120, 80, 50, 0.10);
 }
 .border-glow-pink {
-  box-shadow: 0 0 12px rgba(255, 0, 127, 0.4), inset 0 0 12px rgba(255, 0, 127, 0.15);
+  box-shadow: 0 4px 16px rgba(120, 80, 50, 0.10);
 }
 .border-glow-yellow {
-  box-shadow: 0 0 12px rgba(255, 230, 0, 0.4), inset 0 0 12px rgba(255, 230, 0, 0.15);
+  box-shadow: 0 4px 16px rgba(120, 80, 50, 0.10);
 }
 
 /* Retro CRT Scanline Overlay */
 .crt-scanlines {
+  display: none;
   background: linear-gradient(
     rgba(18, 16, 16, 0) 50%, 
     rgba(0, 0, 0, 0.25) 50%

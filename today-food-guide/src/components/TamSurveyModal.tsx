@@ -86,16 +86,16 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-lg max-h-[90vh] bg-[#0d0f1a] border border-cyan-500/30 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+      <div className="relative w-full max-w-lg max-h-[90vh] bg-[#fffaf2] border border-cyan-500/30 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/90">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
               <ClipboardCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">系統接受度回饋問卷（TAM）[10]</h3>
+              <h3 className="text-sm font-bold text-white">給我們一點回饋吧</h3>
               <p className="text-[11px] text-slate-400">
-                依據 Davis (1989) 知覺有用性與知覺易用性量表
+                花 3 秒鐘，幫我們變得更好
               </p>
             </div>
           </div>
@@ -118,21 +118,21 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
           )}
 
           {renderScale(
-            '1. 知覺有用性（Perceived Usefulness）',
+            '1. 有幫上忙嗎？',
             '系統能有效縮短我決定外食的時間，並幫助注意營養均衡',
             usefulness,
             setUsefulness
           )}
 
           {renderScale(
-            '2. 知覺易用性（Perceived Ease of Use）',
+            '2. 用起來順手嗎？',
             '透過拍照與語音點餐需求的操作門檻低、直覺好上手',
             easeOfUse,
             setEaseOfUse
           )}
 
           {renderScale(
-            '3. 選擇減負感受（Choice Overload Reduction [4]）',
+            '3. 選餐變輕鬆了嗎？',
             '收斂為「3 個推薦選項」比看到一整長串清單更容易做決定',
             reducesOverload,
             setReducesOverload
@@ -154,7 +154,7 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
           {submitted && (
             <div className="flex items-center gap-2 text-xs text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-2.5">
               <CheckCircle2 className="w-4 h-4" />
-              <span>已儲存您的 TAM 回饋數據，感謝協助完成系統評估閉環！</span>
+              <span>收到你的回饋了，謝謝！</span>
             </div>
           )}
 
@@ -162,7 +162,7 @@ export const TamSurveyModal: React.FC<TamSurveyModalProps> = ({
             type="submit"
             className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 text-xs font-black tracking-wider transition cursor-pointer"
           >
-            送出 TAM 體驗評估
+            送出回饋
           </button>
         </form>
       </div>

@@ -15,7 +15,6 @@ import {
   Sparkles,
   ChevronDown,
   BarChart3,
-  BookOpen,
   ClipboardCheck,
   Compass,
   Clock,
@@ -41,7 +40,6 @@ import { SEED_DIET_LOGS } from './data/literature';
 import { RadarChart } from './components/RadarChart';
 import { CameraModal } from './components/CameraModal';
 import { WeeklyDashboard } from './components/WeeklyDashboard';
-import { LiteraturePanel } from './components/LiteraturePanel';
 import { TamSurveyModal } from './components/TamSurveyModal';
 import {
   BUDGET_MAX,
@@ -54,7 +52,7 @@ import {
 } from './utils/skills';
 import { playStampSound, playScoreFanfare } from './utils/audio';
 
-type ActiveTab = 'guide' | 'dashboard' | 'literature';
+type ActiveTab = 'guide' | 'dashboard';
 
 const GUIDE_TONES: Record<GuideTone, GuideToneProfile> = {
   dietitian: {
@@ -64,7 +62,7 @@ const GUIDE_TONES: Record<GuideTone, GuideToneProfile> = {
     avatar: '🥗',
     subtitle: '國健署均衡視角',
     badgeText: '營養識讀導覽',
-    themeHex: '#22d3ee',
+    themeHex: '#c4703f',
     glowClass: 'border-glow-cyan',
     manifesto: '用最白話的「我的餐盤」原則，幫外食族快速看懂熱量、三大營養素與補菜技巧。',
   },
@@ -75,9 +73,9 @@ const GUIDE_TONES: Record<GuideTone, GuideToneProfile> = {
     avatar: '🧁',
     subtitle: '溫柔不製造焦慮',
     badgeText: '暖心導覽模式',
-    themeHex: '#fbbf24',
+    themeHex: '#c99a3d',
     glowClass: 'border-glow-yellow',
-    manifesto: '在忙碌下班或趕課之間，用零壓力的數位輕推陪你挑出兼顧心情與荷包的好選擇。',
+    manifesto: '在忙碌下班或趕課之間，陪你輕鬆挑出兼顧心情與荷包的好選擇。',
   },
   frank: {
     id: 'frank',
@@ -86,7 +84,7 @@ const GUIDE_TONES: Record<GuideTone, GuideToneProfile> = {
     avatar: '🌶️',
     subtitle: '秒破選擇障礙',
     badgeText: '效率直球模式',
-    themeHex: '#ff007f',
+    themeHex: '#c06b6b',
     glowClass: 'border-glow-pink',
     manifesto: '專治站在菜單前猶豫十分鐘的選擇癱瘓！直接點破高油地雷並給出三個最優解。',
   },
@@ -349,7 +347,7 @@ export default function App() {
           particleCount: 55,
           spread: 65,
           origin: { y: 0.65 },
-          colors: ['#22d3ee', '#34d399', '#fbbf24', '#ec4899'],
+          colors: ['#c4703f', '#7c9260', '#c99a3d', '#c06b6b'],
         });
       }
 
@@ -403,7 +401,7 @@ export default function App() {
     playStampSound();
     const saved = timeSavedMinutes(elapsedSeconds);
     showToast(
-      `已記錄「${opt.title}」！本次僅花 ${elapsedSeconds} 秒完成決定，比問卷平均 15 分鐘省下 ${saved} 分鐘，成功對抗決策疲勞！`
+      `已記錄「${opt.title}」！本次僅花 ${elapsedSeconds} 秒完成決定，比一般人平均 15 分鐘省下 ${saved} 分鐘，成功對抗決策疲勞！`
     );
     // Skill 08: pop up the 3-second TAM micro-feedback right after choosing a meal.
     setTimeout(() => setIsTamOpen(true), 1800);
@@ -490,12 +488,12 @@ export default function App() {
       )
       .join('\n');
 
-    const report = `🍱【今日食光導覽員・多模態 AI 外食決策報告】
+    const report = `🍱【今日食光導覽員・今日餐點小報告】
 辨識目標：${result.detectedName}（${result.category}）
 估算營養：${result.calories} kcal｜P ${result.macros.protein}g / C ${result.macros.carbs}g / F ${result.macros.fat}g
 🎯 AI 收斂 3 推薦選項：
 ${recsText}
-⚠️ ${result.disclaimer || '營養估算僅供參考 [9]'}`;
+⚠️ ${result.disclaimer || '營養估算僅供參考'}`;
 
     navigator.clipboard.writeText(report).then(() => {
       setCopySuccess(true);
@@ -506,22 +504,22 @@ ${recsText}
   const activeToneProfile = GUIDE_TONES[currentTone];
 
   return (
-    <div className="relative min-h-screen bg-[#07080e] text-slate-100 font-sans overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#faf6ef] text-slate-100 font-sans overflow-x-hidden">
       {/* Ambient Glow */}
       <div className="fixed -top-24 -left-24 w-[480px] h-[480px] bg-cyan-600/12 rounded-full blur-[140px] pointer-events-none" />
       <div className="fixed -bottom-24 -right-24 w-[520px] h-[520px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none" />
 
       {/* Header */}
-      <header className="border-b border-white/10 bg-[#0e101c]/85 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-white/10 bg-[#fffaf2]/85 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 via-cyan-400 to-blue-500 flex items-center justify-center text-slate-950 shadow-neon-cyan">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 shadow-neon-cyan">
               <Compass className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">
-                  MULTIMODAL AI FOOD GUIDE
+                  TODAY'S FOOD GUIDE
                 </span>
                 <span className="text-[10px] text-slate-400 hidden md:inline">
                   用拍照與語音告別「不知道吃什麼」
@@ -530,7 +528,7 @@ ${recsText}
               <h1 className="text-lg sm:text-xl font-black tracking-wide text-white">
                 今日食光導覽員{' '}
                 <span className="text-xs font-medium text-cyan-300 hidden sm:inline">
-                  多模態 AI 外食決策與營養導覽系統
+                  今天吃什麼，我陪你一起想
                 </span>
               </h1>
             </div>
@@ -576,10 +574,10 @@ ${recsText}
               type="button"
               onClick={() => setIsTamOpen(true)}
               className="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-3 py-2 rounded-xl border border-emerald-500/40 flex items-center gap-1.5 transition"
-              title="填寫科技接受模型 (TAM) 體驗評估"
+              title="給我們一點使用回饋"
             >
               <ClipboardCheck className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">TAM 回饋 [10]</span>
+              <span className="hidden sm:inline">意見回饋</span>
             </button>
 
             {/* Mute Toggle */}
@@ -609,7 +607,7 @@ ${recsText}
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>模組 1–3｜AI 外食決策與營養導覽</span>
+            <span>今天吃什麼</span>
           </button>
           <button
             type="button"
@@ -621,19 +619,7 @@ ${recsText}
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>模組 4｜週飲食紀錄儀表板 ({dietLogs.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('literature')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap border transition ${
-              activeTab === 'literature'
-                ? 'bg-amber-500/20 text-amber-300 border-amber-400/60'
-                : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>理論定位與 10 篇文獻支持 [1]–[10]</span>
+            <span>我的飲食日記 ({dietLogs.length})</span>
           </button>
         </div>
       </header>
@@ -667,19 +653,17 @@ ${recsText}
               }
             }}
           />
-        ) : activeTab === 'literature' ? (
-          <LiteraturePanel />
         ) : (
           <>
             {/* Tone Selector Banner */}
-            <section className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-4 sm:p-5 backdrop-blur-md">
+            <section className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-4 sm:p-5 backdrop-blur-md">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-black tracking-wider text-cyan-400 flex items-center gap-1.5 mb-1">
-                    <Sparkles className="w-3.5 h-3.5" /> 外食族的營養識讀學習夥伴｜選擇導覽員語氣
+                    <Sparkles className="w-3.5 h-3.5" /> 選一位陪你點餐的夥伴
                   </span>
                   <p className="text-xs text-slate-400">
-                    結合情境需求（模組 1）、影像營養估算（模組 2）與過去週紀錄，收斂為 3 個精準選擇（模組 3）
+                    說說今天的心情和預算，拍張菜單，我們幫你挑出 3 個剛剛好的選擇
                   </p>
                 </div>
 
@@ -720,13 +704,13 @@ ${recsText}
               {/* Left Column: Module 1 + Module 2 Inputs */}
               <section className="lg:col-span-5 space-y-5">
                 {/* Module 1: Context & Voice Input */}
-                <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 space-y-4">
+                <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-black text-white flex items-center gap-2">
-                      <Mic className="w-4 h-4 text-amber-400" /> 模組 1｜情境語音點餐需求
+                      <Mic className="w-4 h-4 text-amber-400" /> 今天想吃什麼？
                     </h2>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-                      語音→文字 [3][4]
+                      可用語音輸入
                     </span>
                   </div>
 
@@ -780,7 +764,7 @@ ${recsText}
                   {/* FCQ Motives & Dietary Restrictions */}
                   <div className="space-y-2">
                     <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-                      <HeartPulse className="w-3.5 h-3.5 text-emerald-400" /> 選食動機與心情（FCQ [3]）
+                      <HeartPulse className="w-3.5 h-3.5 text-emerald-400" /> 今天的心情
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {FCQ_MOTIVES.map((motive) => {
@@ -863,13 +847,13 @@ ${recsText}
                 </div>
 
                 {/* Module 2: Photo Capture / Menu Upload */}
-                <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 space-y-4">
+                <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-black text-white flex items-center gap-2">
-                      <CameraIcon className="w-4 h-4 text-cyan-400" /> 模組 2｜拍照辨識餐點或菜單
+                      <CameraIcon className="w-4 h-4 text-cyan-400" /> 拍下菜單或餐點
                     </h2>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-                      影像 [7][8][9]
+                      拍照／上傳
                     </span>
                   </div>
 
@@ -950,7 +934,7 @@ ${recsText}
                     type="button"
                     disabled={isAnalyzing}
                     onClick={handleStartAnalysis}
-                    className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm tracking-wider text-slate-950 bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400 hover:brightness-110 active:scale-[0.99] transition shadow-neon-cyan flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm tracking-wider text-slate-950 bg-gradient-to-r from-cyan-500 to-cyan-400 hover:brightness-110 active:scale-[0.99] transition shadow-neon-cyan flex items-center justify-center gap-2 cursor-pointer ${
                       isAnalyzing ? 'opacity-60 cursor-not-allowed' : ''
                     }`}
                   >
@@ -963,21 +947,21 @@ ${recsText}
               {/* Right Column: Module 2 Nutrition Output + Module 3 Recommendations */}
               <section className="lg:col-span-7 space-y-6">
                 {!isAnalyzing && !result && (
-                  <div className="bg-[#0e101c]/70 border border-slate-800 rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[580px]">
+                  <div className="bg-[#fffaf2]/70 border border-slate-800 rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[580px]">
                     <div className="w-20 h-20 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-4">
                       <Compass className="w-9 h-9 text-cyan-400" />
                     </div>
                     <h3 className="text-lg font-black text-white">準備好告別「不知道吃什麼」了嗎？</h3>
                     <p className="text-xs text-slate-400 max-w-md mt-2 leading-relaxed">
-                      左側已載入台灣外食範例！確認預算、心情與忌口後點擊「啟動導覽員」，AI 將為您完成熱量與三大營養素估算，並依據選擇過載研究 [4] 精準收斂出 <strong className="text-cyan-300">3 個推薦選項</strong>。
+                      左側已載入台灣外食範例！確認預算、心情與忌口後點擊「啟動導覽員」，AI 將為您完成熱量與三大營養素估算，並幫你挑出 <strong className="text-cyan-300">3 個推薦選項</strong>。
                     </p>
                     <div className="mt-6 grid grid-cols-2 gap-2.5 text-left max-w-md w-full">
                       <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300">
-                        <strong className="text-cyan-300 block mb-0.5">模組 2｜營養估算 [7][8][9]</strong>
+                        <strong className="text-cyan-300 block mb-0.5">營養一眼看懂</strong>
                         自動識別餐點或菜單，推算熱量、蛋白質／碳水／脂肪與我的餐盤缺口。
                       </div>
                       <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300">
-                        <strong className="text-emerald-300 block mb-0.5">模組 3｜3 選項輕推 [4][5][6]</strong>
+                        <strong className="text-emerald-300 block mb-0.5">只給你 3 個好選擇</strong>
                         不給一長串菜單，只精選 3 個最貼合預算的組合並附上營養識讀小知識。
                       </div>
                     </div>
@@ -985,7 +969,7 @@ ${recsText}
                 )}
 
                 {isAnalyzing && (
-                  <div className="bg-[#0e101c]/95 border border-cyan-400/50 rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[580px] border-glow-cyan">
+                  <div className="bg-[#fffaf2]/95 border border-cyan-400/50 rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[580px] border-glow-cyan">
                     <div className="relative w-24 h-24 flex items-center justify-center mb-6">
                       <div className="absolute inset-0 border-4 border-cyan-400/20 rounded-full" />
                       <div className="absolute inset-0 border-4 border-t-cyan-400 border-r-emerald-400 rounded-full animate-spin" />
@@ -993,14 +977,14 @@ ${recsText}
                     </div>
                     <h3 className="text-base font-black text-white">
                       {loadingStep === 1
-                        ? '[模組 2] 多模態影像辨識菜色與估算份量中...'
+                        ? '正在認識你的餐點，估算份量中...'
                         : loadingStep === 2
-                        ? '[模組 1+4] 比對預算、忌口與本週蔬果缺口...'
-                        : '[模組 3] 啟動數位輕推，收斂為 3 個精準選項...'}
+                        ? '對照你的預算、忌口與這週的蔬果...'
+                        : '幫你挑出 3 個剛剛好的選擇...'}
                     </h3>
                     <div className="w-64 h-1.5 bg-slate-800 rounded-full mt-5 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400 transition-all duration-700"
+                        className="h-full bg-gradient-to-r from-cyan-500 to-cyan-400 transition-all duration-700"
                         style={{
                           width: loadingStep === 1 ? '35%' : loadingStep === 2 ? '70%' : '95%',
                         }}
@@ -1012,12 +996,12 @@ ${recsText}
                 {result && !isAnalyzing && (
                   <div className="space-y-5">
                     {/* Module 2 Result Header + Nutrition Summary */}
-                    <div className="bg-[#0e101c]/95 border border-white/10 rounded-3xl p-5 space-y-4">
+                    <div className="bg-[#fffaf2]/95 border border-white/10 rounded-3xl p-5 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 mb-1.5">
                             <span className="text-[10px] font-black px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
-                              {result.inputKind === 'menu' ? '菜單看板辨識 [8]' : '餐點影像辨識 [7][8]'}
+                              {result.inputKind === 'menu' ? '菜單辨識' : '餐點辨識'}
                             </span>
                             <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                               {result.category}
@@ -1115,7 +1099,7 @@ ${recsText}
                             <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
                             <span>
                               {result.disclaimer ||
-                                '熱量與三大營養素為多模態 AI 視覺估算值，僅供日常飲食參考（Fridolfsson et al., 2025 [9]）。'}
+                                '熱量與營養素為 AI 從照片估算的數值，僅供日常飲食參考。'}
                             </span>
                           </div>
                         </div>
@@ -1123,7 +1107,7 @@ ${recsText}
                     </div>
 
                     {/* Voice Guide Box */}
-                    <div className={`bg-[#0e101c]/95 border rounded-3xl p-4 sm:p-5 ${activeToneProfile.glowClass}`}>
+                    <div className={`bg-[#fffaf2]/95 border border-slate-800 rounded-3xl p-4 sm:p-5 ${activeToneProfile.glowClass}`}>
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
                         <div className="flex items-center gap-2.5">
                           <span className="text-2xl">{activeToneProfile.avatar}</span>
@@ -1160,18 +1144,18 @@ ${recsText}
                     </div>
 
                     {/* Module 3: Strictly 3 Personalized Recommendations [4][5][6] */}
-                    <div className="bg-[#0e101c]/95 border border-white/10 rounded-3xl p-5 space-y-4">
+                    <div className="bg-[#fffaf2]/95 border border-white/10 rounded-3xl p-5 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
-                            模組 3｜個人化推薦（認知減負與數位輕推 [4][5][6]）
+                            為你推薦
                           </span>
                           <h3 className="text-base sm:text-lg font-black text-white mt-1.5">
-                            為您精準收斂為「3 個最佳選項」
+                            今天的 3 個好選擇
                           </h3>
                         </div>
                         <span className="text-[11px] text-slate-400">
-                          避免選擇過載 [4]，點選即可存入週飲食儀表板
+                          選好後會自動記到你的飲食日記
                         </span>
                       </div>
 

@@ -28,7 +28,7 @@ export const sampleFoods: Record<string, SampleFood> = {
           <stop offset="100%" stop-color="#582107"/>
         </linearGradient>
       </defs>
-      <rect width="600" height="450" fill="#0d111a"/>
+      <rect width="600" height="450" fill="#efe5d6"/>
       <!-- Bento Box -->
       <rect x="85" y="65" width="430" height="305" rx="22" fill="url(#boxGrad)" stroke="#7c5d41" stroke-width="6"/>
       <!-- Compartments -->
@@ -54,7 +54,7 @@ export const sampleFoods: Record<string, SampleFood> = {
       <circle cx="385" cy="308" r="7" fill="#f97316"/>
       <circle cx="435" cy="316" r="6" fill="#f97316"/>
       <!-- Label -->
-      <rect x="130" y="392" width="340" height="34" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="130" y="392" width="340" height="34" rx="10" fill="#fffaf2" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="300" y="414" font-family="'Noto Sans TC', sans-serif" font-size="15" font-weight="bold" fill="#38bdf8" text-anchor="middle">
         🍱 台式滷雞腿便當・外食餐盤採樣
       </text>
@@ -68,7 +68,7 @@ export const sampleFoods: Record<string, SampleFood> = {
     defaultNotes: '站在麵攤前面看菜單看了十分鐘不知道吃什麼，預算150元內，想吃熱湯麵又想補青菜跟蛋白質。',
     defaultBudget: '100-150',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-      <rect width="600" height="450" fill="#0f172a"/>
+      <rect width="600" height="450" fill="#efe5d6"/>
       <!-- Menu Board -->
       <rect x="75" y="42" width="450" height="335" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="6"/>
       <rect x="90" y="56" width="420" height="307" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
@@ -93,7 +93,7 @@ export const sampleFoods: Record<string, SampleFood> = {
       <text x="355" y="267" font-family="'Noto Sans TC', sans-serif" font-size="15" font-weight="bold" fill="#9a3412">嘴邊肉切盤   $65</text>
       <text x="355" y="300" font-family="'Noto Sans TC', sans-serif" font-size="15" font-weight="bold" fill="#1e40af">蛤蜊冬瓜湯   $55</text>
       <!-- Label -->
-      <rect x="130" y="392" width="340" height="34" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="130" y="392" width="340" height="34" rx="10" fill="#fffaf2" stroke="#f59e0b" stroke-width="1.5"/>
       <text x="300" y="414" font-family="'Noto Sans TC', sans-serif" font-size="15" font-weight="bold" fill="#fbbf24" text-anchor="middle">
         📋 菜單看板辨識・AI 收斂 3 選項
       </text>
@@ -107,7 +107,7 @@ export const sampleFoods: Record<string, SampleFood> = {
     defaultNotes: '只有10分鐘趕會議，預算150元內，想要高蛋白、低負擔又快速解決。',
     defaultBudget: '100-150',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-      <rect width="600" height="450" fill="#0b1320"/>
+      <rect width="600" height="450" fill="#efe5d6"/>
       <ellipse cx="300" cy="240" rx="225" ry="145" fill="#1e293b" stroke="#334155" stroke-width="5"/>
       <!-- Salad Bowl -->
       <circle cx="215" cy="215" r="85" fill="#0f172a" stroke="#475569" stroke-width="4"/>
@@ -123,7 +123,7 @@ export const sampleFoods: Record<string, SampleFood> = {
       <ellipse cx="395" cy="275" rx="68" ry="30" fill="#9a3412" stroke="#431407" stroke-width="3" transform="rotate(-10, 395, 275)"/>
       <ellipse cx="395" cy="272" rx="45" ry="18" fill="#facc15" opacity="0.85" transform="rotate(-10, 395, 272)"/>
       <!-- Label -->
-      <rect x="130" y="392" width="340" height="34" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+      <rect x="130" y="392" width="340" height="34" rx="10" fill="#fffaf2" stroke="#10b981" stroke-width="1.5"/>
       <text x="300" y="414" font-family="'Noto Sans TC', sans-serif" font-size="15" font-weight="bold" fill="#34d399" text-anchor="middle">
         🥗 超商高蛋白輕食組・營養採樣
       </text>
@@ -149,7 +149,7 @@ export const sampleFoods: Record<string, SampleFood> = {
           <stop offset="100%" stop-color="#9e5e0d"/>
         </linearGradient>
       </defs>
-      <rect width="600" height="450" fill="#121018"/>
+      <rect width="600" height="450" fill="#efe5d6"/>
       <ellipse cx="300" cy="235" rx="220" ry="165" fill="url(#plateGrad)" stroke="#523d2e" stroke-width="6"/>
       <ellipse cx="300" cy="235" rx="190" ry="140" fill="#241a14" stroke="#3b2b20" stroke-width="2"/>
       <rect x="180" y="140" width="105" height="95" rx="12" fill="url(#tofuGold)" stroke="#804706" stroke-width="3"/>
@@ -164,7 +164,7 @@ export const sampleFoods: Record<string, SampleFood> = {
       <path d="M 370 240 Q 430 215 450 270 Q 425 325 365 305 Z" fill="#b9e075" opacity="0.95"/>
       <circle cx="400" cy="265" r="5" fill="#e53935"/>
       <circle cx="420" cy="285" r="4.5" fill="#e53935"/>
-      <rect x="130" y="392" width="340" height="34" rx="10" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
+      <rect x="130" y="392" width="340" height="34" rx="10" fill="#fffaf2" stroke="#ec4899" stroke-width="1.5"/>
       <text x="300" y="414" font-family="'Noto Sans TC', sans-serif" font-size="15" font-weight="bold" fill="#f472b6" text-anchor="middle">
         🥟 夜市脆皮臭豆腐・風味與平衡分析
       </text>

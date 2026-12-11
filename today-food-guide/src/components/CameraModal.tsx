@@ -95,11 +95,11 @@ export const CameraModal: React.FC<CameraModalProps> = ({ isOpen, onClose, onCap
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-      <div className="relative w-full max-w-lg bg-[#0e101a] border border-cyan-500/40 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+      <div className="relative w-full max-w-lg bg-[#fffaf2] border border-cyan-500/40 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-slate-900/80">
           <div className="flex items-center space-x-2">
             <Camera className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-bold tracking-wide text-white">拍攝餐點或菜單・多模態影像採樣</h3>
+            <h3 className="text-sm font-bold tracking-wide text-white">拍下你的餐點或菜單</h3>
           </div>
           <button
             onClick={onClose}
@@ -126,7 +126,7 @@ export const CameraModal: React.FC<CameraModalProps> = ({ isOpen, onClose, onCap
                   <div className="w-4 h-4 border-t-2 border-r-2 border-cyan-400" />
                 </div>
                 <div className="text-center text-[10px] tracking-widest text-cyan-400/80 uppercase font-mono">
-                  ✦ MEAL OR MENU SCAN [7][8] ✦
+                  ✦ 對準餐點或菜單 ✦
                 </div>
                 <div className="flex justify-between">
                   <div className="w-4 h-4 border-b-2 border-l-2 border-cyan-400" />
