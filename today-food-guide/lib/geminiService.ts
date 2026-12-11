@@ -4,7 +4,7 @@ export interface AnalyzeFoodPayload {
   imageBase64?: string;
   mimeType?: string;
   /** decide = 幫我決定吃什麼（菜單 → 3 個推薦）；record = 記錄我已經吃的這一餐（辨識照片中的食物） */
-  mode?: 'decide' | 'record';
+  mode?: 'decide' | 'record' | 'suggest';
   notes?: string;
   tone?: 'dietitian' | 'partner' | 'frank';
   context?: {
@@ -400,7 +400,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
 }
 
 export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
-  if (!payload.imageBase64) {
+  if (!payload.imageBase64 && payload.mode !== 'suggest') {
     throw new Error('請提供餐點或菜單照片數據');
   }
 
@@ -412,7 +412,7 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
   try {
     const ai = getAiClient();
     const {
-      imageBase64,
+      imageBase64 = '',
       mimeType = 'image/jpeg',
       notes = '',
       context = {},
@@ -465,6 +465,12 @@ ${mode === 'record' ? `
 - detectedName 必須是照片裡「實際看到的食物」的具體名稱（例如「牛肉麵＋燙青菜」），不要寫成推薦的餐點，也不要寫籠統的「健康餐盒」。看不清楚時請寫你最有把握的猜測。
 - estimatedPrice、calories、macros、myPlateCheck 都只估算照片中這一份食物。
 - summary 與 verdict 請針對這一餐吃得怎麼樣給回饋；recommendations 改成「下一餐可以怎麼補」的 3 個建議。
+` : ''}${mode === 'suggest' ? `
+【重要：這次沒有照片】使用者還沒決定要去哪家店，所以沒有附照片。請不要假裝看到照片。
+- inputKind 請填 menu；detectedName 寫一句今天下一餐的方向（例如「下一餐建議：補蔬菜＋蛋白質」），category 填「餐點方向建議」。
+- 3 個 recommendations 的 title 請寫成「餐點種類：具體搭配」，例如「自助餐：糙米飯＋滷雞腿＋兩份深綠色蔬菜」「麵店：湯麵＋燙青菜＋滷蛋」「超商：茶葉蛋＋地瓜＋生菜沙拉＋無糖豆漿」，要是台灣隨處買得到的類型。
+- estimatedPrice、calories、macros、scores、myPlateCheck 請以第 1 個推薦的搭配來估算。
+- summary 先說今天還缺什麼，再說為什麼這 3 種方向適合。
 ` : ''}`;
 
     // 超過 45 秒就改用離線範例回應，避免畫面一直轉圈（Vercel 函式也有執行時間上限）
@@ -476,12 +482,16 @@ ${mode === 'record' ? `
       model,
       contents: {
         parts: [
-          {
-            inlineData: {
-              mimeType: cleanMimeType,
-              data: cleanBase64,
-            },
-          },
+          ...(cleanBase64
+            ? [
+                {
+                  inlineData: {
+                    mimeType: cleanMimeType,
+                    data: cleanBase64,
+                  },
+                },
+              ]
+            : []),
           { text: promptText },
         ],
       },
@@ -639,7 +649,11 @@ ${mode === 'record' ? `
     if (!(payload.mimeType || '').includes('svg')) {
       const busy = isRetryable(error) || String(error?.message || '').includes('逾時');
       throw new Error(
-        busy ? 'AI 目前太忙了，請過幾秒再按一次「啟動導覽員」。' : 'AI 暫時無法分析這張照片，請換一張清楚一點的照片，或稍後再試。'
+        busy
+          ? 'AI 目前太忙了，請過幾秒再按一次「啟動導覽員」。'
+          : payload.mode === 'suggest'
+          ? 'AI 暫時無法給建議，請稍後再試一次。'
+          : 'AI 暫時無法分析這張照片，請換一張清楚一點的照片，或稍後再試。'
       );
     }
     const fallback = getFallbackAnalysis(payload);

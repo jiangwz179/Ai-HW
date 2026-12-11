@@ -1,6 +1,6 @@
 // Skill 06 (budget-cp-evaluator) and Skill 07 (decision-time-tracker) helpers.
 // See skills/06-budget-cp-evaluator/SKILL.md and skills/07-decision-time-tracker/SKILL.md.
-import type { BudgetRangeId, DietLogEntry, TodaySummary } from '../types';
+import type { BudgetRangeId, DietLogEntry, MealType, TodaySummary } from '../types';
 
 export const BUDGET_MAX: Record<BudgetRangeId, number> = {
   under100: 100,
@@ -106,4 +106,17 @@ export function todaySummary(logs: DietLogEntry[]): TodaySummary {
   else gaps.push(`熱量已超過建議 ${-calLeft} kcal，下一餐吃清淡一點`);
   if (s.meals > 0 && s.fat * 9 > s.calories * 0.35) gaps.push('今天油脂偏多，下一餐少油');
   return { ...s, gaps };
+}
+
+export const MEAL_TYPES: MealType[] = ['早餐', '午餐', '晚餐', '點心', '宵夜'];
+
+/** 依照現在時間猜是哪一餐，使用者可以再改 */
+export function guessMealType(ts = Date.now()): MealType {
+  const d = new Date(ts);
+  const h = d.getHours() + d.getMinutes() / 60;
+  if (h >= 4 && h < 10.5) return '早餐';
+  if (h < 14) return h >= 4 ? '午餐' : '宵夜';
+  if (h < 17) return '點心';
+  if (h < 21) return '晚餐';
+  return '宵夜';
 }

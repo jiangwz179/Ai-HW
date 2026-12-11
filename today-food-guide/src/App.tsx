@@ -42,6 +42,8 @@ import { RadarChart } from './components/RadarChart';
 import { CameraModal } from './components/CameraModal';
 import { WeeklyDashboard } from './components/WeeklyDashboard';
 import { MealRecorder } from './components/MealRecorder';
+import { ImageCropper } from './components/ImageCropper';
+import { EntryEditor } from './components/EntryEditor';
 import { TamSurveyModal } from './components/TamSurveyModal';
 import {
   BUDGET_MAX,
@@ -53,7 +55,9 @@ import {
   weeklySpent,
   todaySummary,
   DAILY_TARGET,
+  guessMealType,
 } from './utils/skills';
+import { readFileAsDataUrl } from './utils/image';
 import { playStampSound, playScoreFanfare } from './utils/audio';
 
 type ActiveTab = 'guide' | 'dashboard';
@@ -132,6 +136,12 @@ export default function App() {
   const [imageBase64, setImageBase64] = useState<string>('');
   const [imageMimeType, setImageMimeType] = useState<string>('image/jpeg');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // 原始照片（可以重新調整範圍）與正在調整的照片
+  const [rawImageSrc, setRawImageSrc] = useState<string>('');
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  // photo = 有菜單或餐點照片；nophoto = 還沒決定餐廳，直接推薦餐點種類與搭配
+  const [inputMode, setInputMode] = useState<'photo' | 'nophoto'>('photo');
+  const [editingEntry, setEditingEntry] = useState<DietLogEntry | null>(null);
 
   // Module 3: Analysis & 3-Option Recommendation [4][5][6]
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
@@ -222,54 +232,37 @@ export default function App() {
     setImageSrc(dataUrl);
     setImageBase64(base64Data);
     setImageMimeType('image/svg+xml');
+    setRawImageSrc('');
     setNotes(sample.defaultNotes);
     setBudget(sample.defaultBudget);
     setIsPresetDropdownOpen(false);
     sessionStartRef.current = Date.now();
   };
 
-  const processImageFile = (file: File) => {
+  const processImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       showToast('請上傳有效的照片檔案（JPG、PNG、WEBP 等）');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const original = event.target?.result as string;
-      const useImage = (dataUrl: string, mime: string) => {
-        setImageMimeType(mime);
-        setImageSrc(dataUrl);
-        setImageBase64(dataUrl.split(',')[1]);
-        sessionStartRef.current = Date.now();
-      };
-      // 手機照片常有好幾 MB，直接上傳會超過伺服器上限而一直跑不出結果；先縮到最長邊 1280px 再送出
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return useImage(original, file.type);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        useImage(canvas.toDataURL('image/jpeg', 0.85), 'image/jpeg');
-      };
-      img.onerror = () => useImage(original, file.type);
-      img.src = original;
-    };
-    reader.readAsDataURL(file);
+    // 先讓使用者調整看得到的範圍，確定後才會用這張照片
+    setCropSrc(await readFileAsDataUrl(file));
+  };
+
+  const applyCroppedImage = (dataUrl: string) => {
+    setImageMimeType('image/jpeg');
+    setImageSrc(dataUrl);
+    setImageBase64(dataUrl.split(',')[1]);
+    sessionStartRef.current = Date.now();
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) processImageFile(file);
   };
 
   const handleCameraCapture = (b64: string, mime: string) => {
-    setImageSrc(`data:${mime};base64,${b64}`);
-    setImageBase64(b64);
-    setImageMimeType(mime);
-    sessionStartRef.current = Date.now();
+    setCropSrc(`data:${mime};base64,${b64}`);
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -323,8 +316,9 @@ export default function App() {
   };
 
   const handleStartAnalysis = async () => {
-    if (!imageBase64) {
-      showToast('請先拍攝或上傳餐點／菜單照片，或使用上方試玩範例！');
+    const noPhoto = inputMode === 'nophoto';
+    if (!noPhoto && !imageBase64) {
+      showToast('請先拍攝或上傳餐點／菜單照片，或切換到「還沒決定餐廳」！');
       return;
     }
 
@@ -348,8 +342,9 @@ export default function App() {
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          imageBase64,
-          mimeType: imageMimeType,
+          mode: noPhoto ? 'suggest' : 'decide',
+          imageBase64: noPhoto ? undefined : imageBase64,
+          mimeType: noPhoto ? undefined : imageMimeType,
           notes,
           tone: currentTone,
           context: {
@@ -415,7 +410,7 @@ export default function App() {
     }
   };
 
-  // 選定一個推薦：只記下做決定花了多久（Skill 07），不寫進飲食日記；吃完再到「飲食紀錄」拍照記錄
+  // 選定一個推薦：放進飲食紀錄（之後可修改），並記下做決定花了多久（Skill 07）
   const handleAdoptOption = (opt: RecommendedOption) => {
     if (!result) return;
     const elapsedSeconds = Math.max(
@@ -431,7 +426,29 @@ export default function App() {
       seconds: elapsedSeconds,
     };
 
+    const newLog: DietLogEntry = {
+      id: `${Date.now()}-meal`,
+      timestamp: Date.now(),
+      mealType: guessMealType(),
+      selectedOptionTitle: opt.title,
+      detectedName: opt.title,
+      category: result.category,
+      price: opt.estimatedPrice,
+      calories: opt.calories,
+      macros: opt.macros,
+      vegServings: result.macros.vegServings,
+      fruitServings: result.macros.fruitServings,
+      decisionSeconds: elapsedSeconds,
+      tone: currentTone,
+      isDemo: false,
+    };
+
     setSelectedOptionId(opt.id);
+    setDietLogs((prev) => {
+      const updated = [newLog, ...prev.slice(0, 29)];
+      localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
     setDecisions((prev) => {
       const updated = [decision, ...prev.slice(0, 49)];
       localStorage.setItem(DECISION_STORAGE_KEY, JSON.stringify(updated));
@@ -440,7 +457,7 @@ export default function App() {
     playStampSound();
     const saved = timeSavedMinutes(elapsedSeconds);
     showToast(
-      `就決定吃「${opt.title}」！只花 ${elapsedSeconds} 秒，比一般人平均 15 分鐘省下 ${saved} 分鐘。吃完記得到「飲食紀錄」拍照記下來喔！`
+      `就決定吃「${opt.title}」！只花 ${elapsedSeconds} 秒，比一般人平均 15 分鐘省下 ${saved} 分鐘。已放進飲食紀錄，實際吃的不一樣可以到「飲食紀錄」修改。`
     );
     // Skill 08: pop up the 3-second TAM micro-feedback right after choosing a meal.
     setTimeout(() => setIsTamOpen(true), 1800);
@@ -686,6 +703,7 @@ ${recsText}
             logs={dietLogs}
             decisions={decisions}
             budgetMax={BUDGET_MAX[budget]}
+            onEdit={(entry) => setEditingEntry(entry)}
             onDeleteOne={(id) => {
               const updated = dietLogs.filter((l) => l.id !== id);
               setDietLogs(updated);
@@ -966,13 +984,32 @@ ${recsText}
                 <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-black text-white flex items-center gap-2">
-                      <CameraIcon className="w-4 h-4 text-cyan-400" /> 拍下菜單或餐點
+                      <CameraIcon className="w-4 h-4 text-cyan-400" /> 要不要附照片？
                     </h2>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-                      拍照／上傳
-                    </span>
                   </div>
 
+                  <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900/70 border border-slate-800">
+                    {([
+                      { id: 'photo', label: '📷 有菜單／餐點照片' },
+                      { id: 'nophoto', label: '🤔 還沒決定餐廳' },
+                    ] as const).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setInputMode(m.id)}
+                        className={`py-2 rounded-xl text-xs font-bold transition ${
+                          inputMode === m.id
+                            ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/60'
+                            : 'text-slate-400 hover:text-white border border-transparent'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {inputMode === 'photo' ? (
+                  <>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -1032,6 +1069,16 @@ ${recsText}
                     )}
                   </div>
 
+                  {rawImageSrc && imageSrc && !imageMimeType.includes('svg') && (
+                    <button
+                      type="button"
+                      onClick={() => setCropSrc(rawImageSrc)}
+                      className="w-full text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 py-2 rounded-xl transition"
+                    >
+                      ✂️ 調整照片範圍
+                    </button>
+                  )}
+
                   {/* Quick sample pills */}
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                     {Object.values(sampleFoods).map((sample) => (
@@ -1046,6 +1093,17 @@ ${recsText}
                     ))}
                   </div>
 
+                  </>
+                  ) : (
+                    <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-5 text-xs text-slate-300 leading-relaxed space-y-1.5">
+                      <p className="font-bold text-white">不用照片也可以！</p>
+                      <p>
+                        AI 會根據你今天已經吃了什麼、還缺哪些營養，加上上面的預算、時間和心情，推薦 3 種「餐點種類＋搭配」，例如「自助餐：糙米飯＋滷雞腿＋兩份青菜」。
+                      </p>
+                      <p className="text-slate-500">決定好餐廳後，也可以切回「有菜單／餐點照片」，拍菜單讓我幫你挑。</p>
+                    </div>
+                  )}
+
                   <button
                     type="button"
                     disabled={isAnalyzing}
@@ -1055,7 +1113,7 @@ ${recsText}
                     }`}
                   >
                     <Utensils className="w-4 h-4" />
-                    <span>{isAnalyzing ? 'AI 營養估算與收斂推薦中...' : '啟動導覽員｜估算營養並推薦 3 選項'}</span>
+                    <span>{isAnalyzing ? 'AI 幫你想想中...' : inputMode === 'nophoto' ? '啟動導覽員｜推薦 3 種吃法' : '啟動導覽員｜估算營養並推薦 3 選項'}</span>
                   </button>
                 </div>
               </section>
@@ -1356,7 +1414,7 @@ ${recsText}
                                   }`}
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>{isAdopted ? '就決定是它了！' : '就決定吃這個'}</span>
+                                  <span>{isAdopted ? '已放進飲食紀錄！' : '就決定吃這個'}</span>
                                 </button>
                               </div>
                             </div>
@@ -1370,7 +1428,7 @@ ${recsText}
                           onClick={() => setActiveTab('dashboard')}
                           className="text-xs text-emerald-300 hover:underline flex items-center gap-1.5"
                         >
-                          <BarChart3 className="w-3.5 h-3.5" /> 吃完後到「飲食紀錄」拍照記下來
+                          <BarChart3 className="w-3.5 h-3.5" /> 到「飲食紀錄」查看或修改
                         </button>
                         <button
                           type="button"
@@ -1400,6 +1458,33 @@ ${recsText}
       </main>
 
       {/* Modals */}
+      <ImageCropper
+        src={cropSrc}
+        aspect={4 / 3}
+        onCancel={() => setCropSrc(null)}
+        onConfirm={(dataUrl) => {
+          if (cropSrc) setRawImageSrc(cropSrc);
+          setCropSrc(null);
+          applyCroppedImage(dataUrl);
+        }}
+      />
+
+      <EntryEditor
+        entry={editingEntry}
+        onCancel={() => setEditingEntry(null)}
+        onSave={(updatedEntry) => {
+          setDietLogs((prev) => {
+            const updated = prev
+              .map((l) => (l.id === updatedEntry.id ? updatedEntry : l))
+              .sort((x, y) => y.timestamp - x.timestamp);
+            localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify(updated));
+            return updated;
+          });
+          setEditingEntry(null);
+          showToast('已更新這筆飲食紀錄。');
+        }}
+      />
+
       <CameraModal
         isOpen={isCameraOpen}
         onClose={() => setIsCameraOpen(false)}
