@@ -429,7 +429,11 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
 請分析這張照片並嚴格輸出包含 3 個精準推薦選項的 JSON 導覽報告。
 `;
 
-    const response = await ai.models.generateContent({
+    // 超過 45 秒就改用離線範例回應，避免畫面一直轉圈（Vercel 函式也有執行時間上限）
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('AI 回應逾時')), 45000)
+    );
+    const response = await Promise.race([timeout, ai.models.generateContent({
       model: 'gemini-3.8-flash',
       contents: {
         parts: [
@@ -558,7 +562,7 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
           ],
         },
       },
-    });
+    })]);
 
     const text = response.text;
     if (!text) {

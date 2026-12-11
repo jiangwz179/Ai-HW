@@ -219,13 +219,29 @@ export default function App() {
       showToast('請上傳有效的照片檔案（JPG、PNG、WEBP 等）');
       return;
     }
-    setImageMimeType(file.type);
     const reader = new FileReader();
     reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      setImageSrc(dataUrl);
-      setImageBase64(dataUrl.split(',')[1]);
-      sessionStartRef.current = Date.now();
+      const original = event.target?.result as string;
+      const useImage = (dataUrl: string, mime: string) => {
+        setImageMimeType(mime);
+        setImageSrc(dataUrl);
+        setImageBase64(dataUrl.split(',')[1]);
+        sessionStartRef.current = Date.now();
+      };
+      // 手機照片常有好幾 MB，直接上傳會超過伺服器上限而一直跑不出結果；先縮到最長邊 1280px 再送出
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return useImage(original, file.type);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        useImage(canvas.toDataURL('image/jpeg', 0.85), 'image/jpeg');
+      };
+      img.onerror = () => useImage(original, file.type);
+      img.src = original;
     };
     reader.readAsDataURL(file);
   };
@@ -310,9 +326,12 @@ export default function App() {
     const budgetLabel = BUDGET_OPTIONS.find((b) => b.id === budget)?.label || '100–150 元';
     const timeLabel = TIME_OPTIONS.find((t) => t.id === timeConstraint)?.label || '20–30 分鐘';
 
+    const controller = new AbortController();
+    const abortTimer = setTimeout(() => controller.abort(), 60000);
     try {
       const response = await fetch('/api/analyze-food', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           imageBase64,
@@ -356,10 +375,15 @@ export default function App() {
           handlePlayTTS(data, currentTone);
         }, 500);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      showToast('AI 連線暫時不穩，請確認伺服器或網路狀態後重試。');
+      showToast(
+        err?.name === 'AbortError'
+          ? 'AI 想太久了，請再按一次試試看，或換一張比較清楚的照片。'
+          : 'AI 連線暫時不穩，請確認網路狀態後再試一次。'
+      );
     } finally {
+      clearTimeout(abortTimer);
       clearTimeout(timer1);
       clearTimeout(timer2);
       setIsAnalyzing(false);
