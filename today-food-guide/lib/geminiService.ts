@@ -48,7 +48,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
       inputKind: 'menu',
       detectedName: '巷口台灣小吃攤綜合菜單（麵食・飯類・小菜）',
       category: '外食菜單辨識',
-      summary: '菜單共有 15+ 項平價選項，容易引發選擇過載；已依您的預算與營養缺口收斂為 3 個最佳組合。',
+      summary: '菜單共有 15+ 項平價選項，容易挑到眼花；已依您的預算與營養缺口收斂為 3 個最佳組合。',
       scores: {
         balance: 7.8,
         vegetable: 7.2,
@@ -78,7 +78,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
       recommendations: [
         {
           id: 'opt-nudge',
-          badge: '🌟 數位輕推首選・營養最均衡',
+          badge: '🌟 今日首選・營養最均衡',
           title: '陽春湯麵（小）＋ 燙大陸妹 ＋ 滷蛋豆干雙拼',
           estimatedPrice: 135,
           calories: 540,
@@ -122,7 +122,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
           '整面菜單看下來一半都是高油高鈉地雷！別再盯著菜單發呆五分鐘了，直接選一號組合：陽春麵配燙青菜跟豆干滷蛋，一百三十五元搞定，青菜叫老闆別淋肉燥，下午才不會在辦公桌前血糖昏迷！',
       },
       myPlateLesson: '外食點麵攤時，遵守「主食減半＋一份深色青菜＋一份豆蛋類」三步驟，就能輕鬆對齊國健署我的餐盤。',
-      disclaimer: '熱量與三大營養素為多模態 AI 視覺估算值，受份量與烹調用油差異影響，僅供日常飲食參考 [9]。',
+      disclaimer: '熱量與三大營養素為AI 從照片估算的數值，受份量與烹調用油差異影響，僅供日常飲食參考。',
     };
   }
 
@@ -161,7 +161,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
       recommendations: [
         {
           id: 'opt-nudge',
-          badge: '🌟 數位輕推首選・直接採納＋補蔬果',
+          badge: '🌟 今日首選・直接採納＋補蔬果',
           title: '舒肥雞胸肉 ＋ 烤地瓜 ＋ 和風生菜沙拉（不沾滿醬）',
           estimatedPrice: 148,
           calories: 445,
@@ -205,7 +205,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
           '算你會挑！地瓜配雞胸肉至少沒在中午灌進八百大卡油膩便當。但別以為買了沙拉就萬事大吉，醬包整包倒下去熱量直接破功，先加一半就好，下午記得買顆芭樂補水果！',
       },
       myPlateLesson: '「早晚一杯奶、每餐水果拳頭大」：超商輕食常見蛋白夠但水果與乳品不足，可在結帳時順手帶一顆切盤水果或無糖優酪乳。',
-      disclaimer: '熱量與三大營養素為多模態 AI 視覺估算值，受實際商品克重與醬料用量影響，僅供日常飲食參考 [9]。',
+      disclaimer: '熱量與三大營養素為AI 從照片估算的數值，受實際商品克重與醬料用量影響，僅供日常飲食參考。',
     };
   }
 
@@ -244,7 +244,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
       recommendations: [
         {
           id: 'opt-nudge',
-          badge: '🌟 數位輕推首選・解膩均衡補菜',
+          badge: '🌟 今日首選・解膩均衡補菜',
           title: '臭豆腐與朋友分食一半 ＋ 鹽水雞花椰菜木耳 ＋ 無糖四季春',
           estimatedPrice: 155,
           calories: 470,
@@ -288,7 +288,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
           '這盤炸臭豆腐香氣很犯規沒錯，但三十克脂肪直接吃下去，今晚的運動量可不小！聰明點，分一半給朋友，另一半預算拿去買無糖四季春跟鹽水雞花椰菜，才不會讓這餐只有熱量沒有纖維！',
       },
       myPlateLesson: '享用夜市小吃時採取「一份炸物＋一份燙青菜或鮮切水果＋無糖茶」的黃金三角，不必壓抑口腹之欲也能避免營養失衡。',
-      disclaimer: '熱量與三大營養素為多模態 AI 視覺估算值，受油炸吸油量與醬汁多寡影響，僅供日常飲食參考 [9]。',
+      disclaimer: '熱量與三大營養素為AI 從照片估算的數值，受油炸吸油量與醬汁多寡影響，僅供日常飲食參考。',
     };
   }
 
@@ -327,7 +327,7 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
     recommendations: [
       {
         id: 'opt-nudge',
-        badge: '🌟 數位輕推首選・去皮減油＋多深綠菜',
+        badge: '🌟 今日首選・去皮減油＋多深綠菜',
         title: '滷雞腿便當（飯減 1/3、雞腿去皮、選兩樣深綠蔬菜）',
         estimatedPrice: 125,
         calories: 610,
@@ -357,21 +357,21 @@ export function getFallbackAnalysis(payload: AnalyzeFoodPayload) {
         calories: 520,
         macros: { protein: 28, carbs: 45, fat: 19 },
         reason: '若前一餐碳水已偏高或接近晚餐時段，用鮮甜水果取代部分澱粉，吃飽又無負擔。',
-        nutritionTip: '國民營養調查顯示八成以上職場外食族未達每日三蔬二果 [1]，在便當後補一份水果是最簡單的高分習慣。',
+        nutritionTip: '國民營養調查顯示八成以上職場外食族未達每日三蔬二果，在便當後補一份水果是最簡單的高分習慣。',
         actionHint: '水果建議選整顆原態（芭樂、蘋果、小番茄），比果汁更能保留纖維。',
         matchScore: 84,
       },
     ],
     voiceScripts: {
       dietitian:
-        '這份台式滷雞腿便當蛋白質很充足，一百二十五元的 CP 值也很高，不過整份吃下來熱量約七百六十大卡、白飯與油脂稍高。建議採納輕推提案：請老闆白飯少三分之一、雞腿去皮，並挑兩樣深綠色蔬菜，立刻就能省下一百五十大卡！',
+        '這份台式滷雞腿便當蛋白質很充足，一百二十五元的 CP 值也很高，不過整份吃下來熱量約七百六十大卡、白飯與油脂稍高。建議這樣點：請老闆白飯少三分之一、雞腿去皮，並挑兩樣深綠色蔬菜，立刻就能省下一百五十大卡！',
       partner:
         '忙碌到中午能吃到熱騰騰的雞腿便當真的很療癒！價格也很親民。只要在點餐時多說一句「飯少一點、幫我選兩樣青菜」，就能吃得飽又不怕下午血糖昏昏欲睡喔。',
       frank:
         '一百二十五元這份量是很有誠意啦，但你看看那層油亮的雞皮跟塞滿盒子的白飯，吃完下午三點保證打哈欠！照一號方案做：飯砍掉三分之一、皮剝掉、菜別選茄子或甜不辣，這樣才算聰明外食！',
     },
     myPlateLesson: '外食便當黃金法則：「白飯減三分之一、雙深綠蔬菜、避開勾芡油炸配菜」，一次改善高油高碳水的上班族通病。',
-    disclaimer: '熱量與三大營養素為多模態 AI 視覺估算值，受便當店飯量與配菜用油差異影響，僅供日常飲食參考 [9]。',
+    disclaimer: '熱量與三大營養素為AI 從照片估算的數值，受便當店飯量與配菜用油差異影響，僅供日常飲食參考。',
   };
 }
 
@@ -402,11 +402,12 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
 設計原則（嚴格遵守）：
 1. 模組 2（影像辨識與營養估算）：辨識圖片是單一「餐點實拍(meal)」還是「菜單看板(menu)」，估算價格、熱量(kcal)與三大營養素(蛋白質/碳水/脂肪克數)、膳食纖維與蔬果份數，並檢核國健署「我的餐盤」項目。
 2. 模組 3（個人化推薦・認知減負）：結合使用者情境（預算、時間、心情動機、忌口限制）與近期飲食趨勢，嚴格只收斂產出 **3 個** 推薦選項（不可多於或少於 3 個！）：
-   - 第 1 個：🌟 數位輕推首選（營養最均衡且符合預算）
+   - 第 1 個：🌟 今日首選（營養最均衡且符合預算）
    - 第 2 個：💰 高 CP 值省錢飽足之選
    - 第 3 個：💛 心情療癒或微調減負提案
 3. 每個推薦選項都必須附上一句簡短實用的「我的餐盤／營養識讀小知識」，讓使用者在選餐時順便學習。
 4. 嚴格輸出符合 schema 的繁體中文 JSON。
+4-1. 所有給使用者看的文字（summary、verdict、badge、reason、nutritionTip、actionHint、voiceScripts 等）都要像一般美食 App 的親切口吻，不要出現學術名詞（如數位輕推、選擇過載、認知減負、決策疲勞）、模組編號或文獻引註編號（如 [4]）。
 5. voiceScripts 必須為三種導覽語氣分別撰寫 80-130 字的語音播報稿：
    - dietitian: 溫和專業的「營養識讀夥伴」
    - partner: 溫暖體貼的「日常陪伴顧問」
@@ -565,12 +566,12 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
     }
 
     const parsed = JSON.parse(text);
-    // Ensure strictly 3 recommendations to preserve the choice-overload reduction guarantee [4]
+    // Ensure strictly 3 recommendations to preserve the choice-overload reduction guarantee
     if (Array.isArray(parsed.recommendations)) {
       parsed.recommendations = parsed.recommendations.slice(0, 3);
     }
     if (!parsed.disclaimer) {
-      parsed.disclaimer = '熱量與三大營養素為多模態 AI 視覺估算值，僅供日常飲食參考 [9]。';
+      parsed.disclaimer = '熱量與三大營養素為AI 從照片估算的數值，僅供日常飲食參考。';
     }
     return parsed;
   } catch (error: any) {

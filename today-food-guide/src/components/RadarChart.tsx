@@ -24,22 +24,22 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, tone }) => {
     switch (tone) {
       case 'frank':
         return {
-          stroke: '#ff007f',
-          fill: 'rgba(255, 0, 127, 0.24)',
-          point: '#ff007f',
+          stroke: '#c06b6b',
+          fill: 'rgba(192, 107, 107, 0.2)',
+          point: '#c06b6b',
         };
       case 'partner':
         return {
-          stroke: '#fbbf24',
-          fill: 'rgba(251, 191, 36, 0.22)',
-          point: '#fbbf24',
+          stroke: '#c99a3d',
+          fill: 'rgba(201, 154, 61, 0.2)',
+          point: '#c99a3d',
         };
       case 'dietitian':
       default:
         return {
-          stroke: '#22d3ee',
-          fill: 'rgba(34, 211, 238, 0.24)',
-          point: '#22d3ee',
+          stroke: '#c4703f',
+          fill: 'rgba(196, 112, 63, 0.2)',
+          point: '#c4703f',
         };
     }
   }, [tone]);
@@ -93,7 +93,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, tone }) => {
             key={idx}
             points={ring.points}
             fill="none"
-            stroke="rgba(255, 255, 255, 0.08)"
+            stroke="rgba(90, 70, 50, 0.15)"
             strokeWidth={idx === levels - 1 ? 1.5 : 1}
             strokeDasharray={idx === levels - 1 ? undefined : '2 2'}
           />
@@ -108,7 +108,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, tone }) => {
               y1={center}
               x2={x}
               y2={y}
-              stroke="rgba(255, 255, 255, 0.12)"
+              stroke="rgba(90, 70, 50, 0.18)"
               strokeWidth="1"
             />
           );
@@ -130,7 +130,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, tone }) => {
               cy={pt.y}
               r="4.5"
               fill={theme.point}
-              stroke="#ffffff"
+              stroke="#fffaf2"
               strokeWidth="1.5"
               className="transition-all duration-700 ease-out"
             />
@@ -154,7 +154,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({ scores, tone }) => {
                 y={ly - 6}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="#cbd5e1"
+                fill="#7a6857"
                 fontSize="11"
                 fontWeight="700"
                 className="font-sans pointer-events-none"

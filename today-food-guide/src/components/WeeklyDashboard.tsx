@@ -96,21 +96,21 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
-              模組 4｜飲食紀錄儀表板
+              我的飲食日記
             </span>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
-              文獻依據 [1][2]
+              這週回顧
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white">
-            一週外食營養均衡、預算花費與決策效能儀表板
+            這週吃得怎麼樣？
           </h2>
           <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-            對照國健署調查指出「八成以上外食員工每日未達 3 蔬 2 果」[1] 及「青年七至九成每日至少一餐外食」[2]，追蹤您的餐盤均衡與決策時間縮短幅度。
+            看看這週吃了什麼、花了多少，還有每餐的蔬菜有沒有吃夠。
           </p>
         </div>
 
@@ -138,12 +138,12 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#0e101c]/90 border border-white/10 rounded-2xl p-4">
+        <div className="bg-[#fffaf2]/90 border border-white/10 rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
             <span className="flex items-center gap-1.5 font-bold">
               <Clock className="w-4 h-4 text-cyan-400" /> 平均決策時間
             </span>
-            <span className="text-[10px] font-mono text-emerald-400">vs 問卷 5–30 分</span>
+            <span className="text-[10px] font-mono text-emerald-400">一般人 5–30 分</span>
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-3xl font-display font-black text-cyan-300">
@@ -153,15 +153,15 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
           </div>
           {stats.avgDecisionSeconds > 0 && (
             <p className="text-[11px] font-bold text-emerald-300 mt-1.5">
-              比問卷平均 15 分鐘省下 {timeSavedMinutes(stats.avgDecisionSeconds)} 分鐘 / 餐
+              比一般人平均 15 分鐘省下 {timeSavedMinutes(stats.avgDecisionSeconds)} 分鐘 / 餐
             </p>
           )}
           <p className="text-[11px] text-slate-500 mt-1">
-            前期問卷 94.7% 受訪者耗時 5–30 分鐘；收斂為 3 選項大幅縮短選餐時間 [4]。
+            很多人每次要花 5–30 分鐘才決定吃什麼，你已經快很多了。
           </p>
         </div>
 
-        <div className="bg-[#0e101c]/90 border border-white/10 rounded-2xl p-4">
+        <div className="bg-[#fffaf2]/90 border border-white/10 rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
             <span className="flex items-center gap-1.5 font-bold">
               <Wallet className="w-4 h-4 text-amber-400" /> 單餐平均花費
@@ -189,7 +189,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
           </p>
         </div>
 
-        <div className="bg-[#0e101c]/90 border border-white/10 rounded-2xl p-4">
+        <div className="bg-[#fffaf2]/90 border border-white/10 rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
             <span className="flex items-center gap-1.5 font-bold">
               <Leaf className="w-4 h-4 text-emerald-400" /> 每餐平均蔬菜
@@ -203,11 +203,11 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
             <span className="text-xs text-slate-400">份 / 餐（水果 {stats.avgFruitServings} 份）</span>
           </div>
           <p className="text-[11px] text-slate-500 mt-1.5">
-            對齊國健署「3 蔬 2 果」與「我的餐盤」標準，建議每餐至少 1.5 份蔬菜 [1]。
+            對齊國健署「3 蔬 2 果」與「我的餐盤」標準，建議每餐至少 1.5 份蔬菜。
           </p>
         </div>
 
-        <div className="bg-[#0e101c]/90 border border-white/10 rounded-2xl p-4">
+        <div className="bg-[#fffaf2]/90 border border-white/10 rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
             <span className="flex items-center gap-1.5 font-bold">
               <Flame className="w-4 h-4 text-pink-400" /> 單餐平均熱量
@@ -221,7 +221,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
             <span className="text-xs text-slate-400">kcal</span>
           </div>
           <p className="text-[11px] text-slate-500 mt-1.5">
-            熱量為 AI 視覺估算僅供參考 [9]；保持多樣類別能降低單一飲食風險。
+            熱量為 AI 估算，僅供參考；保持多樣類別能降低單一飲食風險。
           </p>
         </div>
       </div>
@@ -229,10 +229,10 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
       {/* Charts & Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Calories & Spend Trend Bar Chart */}
-        <div className="lg:col-span-7 bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5">
+        <div className="lg:col-span-7 bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-black text-white flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-cyan-400" /> 近期外食熱量與花費趨勢
+              <BarChart3 className="w-4 h-4 text-cyan-400" /> 最近吃了什麼
             </h3>
             <span className="text-[11px] text-slate-500 font-mono">最近 {recentChartLogs.length} 餐</span>
           </div>
@@ -275,10 +275,10 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
         </div>
 
         {/* Right: Macros Ratio & Nutrition Reflection */}
-        <div className="lg:col-span-5 bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-5 bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 flex flex-col justify-between space-y-5">
           <div>
             <h3 className="text-sm font-black text-white flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-emerald-400" /> 三大營養素熱量佔比與飲食反思
+              <Sparkles className="w-4 h-4 text-emerald-400" /> 這週的營養比例
             </h3>
 
             {/* Stacked Macro Bar */}
@@ -325,17 +325,17 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
                 ? '開始記錄您的第一餐，系統將自動追蹤您是否補足蔬菜與控制單餐預算！'
                 : stats.avgVegServings >= 1.5
                 ? `很棒！您近期平均每餐攝取 ${stats.avgVegServings} 份蔬菜，明顯優於多數職場外食族，且決策耗時平均僅 ${stats.avgDecisionSeconds} 秒！`
-                : `目前平均每餐蔬菜為 ${stats.avgVegServings} 份（水果 ${stats.avgFruitServings} 份），下次點便當或麵食時可試著採納「加點燙青菜或飯後一顆芭樂」輕推建議。`}
+                : `目前平均每餐蔬菜為 ${stats.avgVegServings} 份（水果 ${stats.avgFruitServings} 份），下次點便當或麵食時可試著採納「加點燙青菜或飯後一顆芭樂」的小建議。`}
             </p>
           </div>
         </div>
       </div>
 
       {/* History Log Table / List */}
-      <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5">
+      <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-black text-white">外食決策紀錄明細（共 {logs.length} 筆）</h3>
-          <span className="text-[11px] text-slate-500">資料儲存於瀏覽器 localStorage</span>
+          <h3 className="text-sm font-black text-white">用餐紀錄（共 {logs.length} 筆）</h3>
+          <span className="text-[11px] text-slate-500">紀錄只存在你的瀏覽器裡</span>
         </div>
 
         {logs.length === 0 ? (

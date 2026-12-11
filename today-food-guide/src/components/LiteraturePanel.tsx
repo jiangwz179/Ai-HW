@@ -25,7 +25,7 @@ export const LiteraturePanel: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Positioning & Phase A Evidence */}
-      <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4">
+      <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
@@ -80,7 +80,7 @@ export const LiteraturePanel: React.FC = () => {
       </div>
 
       {/* 4 AI Functional Modules */}
-      <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 sm:p-6">
+      <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 sm:p-6">
         <h3 className="text-sm font-black text-white flex items-center gap-2 mb-4">
           <Layers className="w-4 h-4 text-cyan-400" /> 四大 AI 功能模組與文獻對應架構
         </h3>
@@ -114,7 +114,7 @@ export const LiteraturePanel: React.FC = () => {
       </div>
 
       {/* 10 References */}
-      <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 sm:p-6">
+      <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <h3 className="text-sm font-black text-white flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-amber-400" /> 10 篇核心支持文獻（痛點存在 → 理論依據 → 技術可行 → 系統評估）
@@ -162,7 +162,7 @@ export const LiteraturePanel: React.FC = () => {
       </div>
 
       {/* Team & Module Ownership */}
-      <div className="bg-[#0e101c]/90 border border-white/10 rounded-3xl p-5 sm:p-6">
+      <div className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-5 sm:p-6">
         <h3 className="text-sm font-black text-white flex items-center gap-2 mb-4">
           <Users className="w-4 h-4 text-pink-400" /> 小組成員與模組分工
         </h3>
