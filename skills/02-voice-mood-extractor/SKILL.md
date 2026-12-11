@@ -6,7 +6,7 @@ description: 從繁體中文語音轉錄或文字輸入擷取用餐情境、預�
 # Skill 02：語音情緒與需求萃取器（voice-mood-extractor）
 
 - **檔案路徑：** `skills/02-voice-mood-extractor/SKILL.md`
-- **負責組員：** D11455002 蕭惠瀞（情境語音點餐需求）
+- **負責組員：** D11455002 蕭惠瀞
 - **上游串接：** 使用者的中文語音、手動輸入的文字或展示頁的範例語句
 - **下游串接：** [Skill 03（選擇過載收斂器）](../03-choice-overload-reducer/SKILL.md)、[Skill 06（預算與 CP 值評估器）](../06-budget-cp-evaluator/SKILL.md)
 

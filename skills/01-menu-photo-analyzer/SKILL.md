@@ -6,7 +6,7 @@ description: 從菜單或餐點照片辨識菜名、價格與主要食材，整�
 # Skill 01：菜單照片辨識器（menu-photo-analyzer）
 
 - **檔案路徑：** `skills/01-menu-photo-analyzer/SKILL.md`
-- **負責組員：** D11455002 蕭惠瀞（Skill 01 與 Skill 02 展示整合）
+- **負責組員：** D11455002 蕭惠瀞
 - **上游串接：** 使用者拍攝或上傳的菜單照片，或展示頁的範例菜單
 - **下游串接：** [Skill 03（選擇過載收斂器）](../03-choice-overload-reducer/SKILL.md)、[Skill 05（營養與熱量估算器）](../05-nutrition-calorie-estimator/SKILL.md)
 
