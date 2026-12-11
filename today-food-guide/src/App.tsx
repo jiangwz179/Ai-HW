@@ -349,7 +349,15 @@ export default function App() {
       });
 
       if (!response.ok) {
-        throw new Error(`伺服器分析連線異常（${response.status}）`);
+        let serverMessage = '';
+        try {
+          serverMessage = (await response.json())?.error || '';
+        } catch {
+          // non-JSON error page
+        }
+        const e = new Error(serverMessage || `伺服器分析連線異常（${response.status}）`);
+        (e as any).friendly = !!serverMessage;
+        throw e;
       }
 
       const data: AnalysisResult = await response.json();
@@ -380,6 +388,8 @@ export default function App() {
       showToast(
         err?.name === 'AbortError'
           ? 'AI 想太久了，請再按一次試試看，或換一張比較清楚的照片。'
+          : err?.friendly
+          ? err.message
           : `AI 連線暫時不穩，請稍後再試一次。${err?.message ? `（${err.message}）` : ''}`
       );
     } finally {
