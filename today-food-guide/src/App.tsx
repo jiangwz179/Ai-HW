@@ -45,6 +45,7 @@ import { MealRecorder } from './components/MealRecorder';
 import { ImageCropper } from './components/ImageCropper';
 import { EntryEditor } from './components/EntryEditor';
 import { AccountModal } from './components/AccountModal';
+import { FeedbackReport } from './components/FeedbackReport';
 import {
   AuthState,
   accountRequest,
@@ -157,6 +158,7 @@ export default function App() {
   // 帳號與雲端同步
   const [auth, setAuth] = useState<AuthState | null>(() => loadAuth());
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'local' | 'syncing' | 'synced' | 'error'>('local');
   const cloudReadyRef = useRef(false);
 
@@ -1671,8 +1673,27 @@ ${recsText}
           const updated = [entry, ...tamEntries];
           setTamEntries(updated);
           localStorage.setItem(TAM_STORAGE_KEY, JSON.stringify(updated));
+          // 同時送到雲端，讓所有人的回饋可以集中統計（沒設定雲端時就只留在本機）
+          fetch('/api/feedback', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(auth ? { Authorization: `Bearer ${auth.token}` } : {}),
+            },
+            body: JSON.stringify(entry),
+          }).catch(() => null);
         }}
+        onOpenReport={
+          auth
+            ? () => {
+                setIsTamOpen(false);
+                setIsReportOpen(true);
+              }
+            : undefined
+        }
       />
+
+      <FeedbackReport isOpen={isReportOpen} token={auth?.token} onClose={() => setIsReportOpen(false)} />
 
       {toastMessage && (
         <div className="fixed bottom-5 right-5 max-w-sm bg-slate-900 border border-cyan-400 text-white text-xs p-4 rounded-2xl shadow-2xl z-50 flex items-start gap-3 backdrop-blur-md">

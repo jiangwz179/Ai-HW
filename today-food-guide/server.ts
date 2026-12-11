@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import { analyzeFoodWithGemini, synthesizeSpeechWithGemini } from './lib/geminiService.ts';
 import accountHandler from './api/account.ts';
 import diaryHandler from './api/diary.ts';
+import feedbackHandler from './api/feedback.ts';
 
 dotenv.config();
 
@@ -35,6 +36,7 @@ app.post('/api/analyze-food', async (req, res) => {
 // 帳號與雲端飲食紀錄（和 Vercel 上的 api/account.ts、api/diary.ts 同一份程式）
 app.post('/api/account', (req, res) => accountHandler(req as any, res as any));
 app.all('/api/diary', (req, res) => diaryHandler(req as any, res as any));
+app.all('/api/feedback', (req, res) => feedbackHandler(req as any, res as any));
 
 // 2. TTS Voice Guide API
 app.post('/api/tts', async (req, res) => {
