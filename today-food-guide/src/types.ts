@@ -99,8 +99,9 @@ export interface DietLogEntry {
   };
   vegServings: number;
   fruitServings: number;
-  decisionSeconds: number;
-  tone: GuideTone;
+  /** 舊版「今天吃什麼」採納推薦時留下的決策秒數；飲食紀錄的新資料沒有這個欄位 */
+  decisionSeconds?: number;
+  tone?: GuideTone;
   imageUrl?: string;
   analysisResult?: AnalysisResult;
   isDemo?: boolean;
@@ -113,4 +114,26 @@ export interface TamSurveyEntry {
   easeOfUseScore: number;
   reducesOverloadScore: number;
   comment: string;
+}
+
+/** Skill 07：在「今天吃什麼」選定一個推薦時，記下花了多久做決定（不算進飲食日記） */
+export interface DecisionEntry {
+  id: string;
+  timestamp: number;
+  title: string;
+  price: number;
+  seconds: number;
+}
+
+/** 今天已記錄的飲食總和，以及離每日建議量還差多少 */
+export interface TodaySummary {
+  meals: number;
+  foods: string[];
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  vegServings: number;
+  fruitServings: number;
+  gaps: string[];
 }

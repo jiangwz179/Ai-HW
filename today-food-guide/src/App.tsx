@@ -33,6 +33,7 @@ import {
   AnalysisResult,
   RecommendedOption,
   DietLogEntry,
+  DecisionEntry,
   TamSurveyEntry,
 } from './types';
 import { sampleFoods } from './data/samples';
@@ -40,6 +41,7 @@ import { SEED_DIET_LOGS } from './data/literature';
 import { RadarChart } from './components/RadarChart';
 import { CameraModal } from './components/CameraModal';
 import { WeeklyDashboard } from './components/WeeklyDashboard';
+import { MealRecorder } from './components/MealRecorder';
 import { TamSurveyModal } from './components/TamSurveyModal';
 import {
   BUDGET_MAX,
@@ -49,6 +51,8 @@ import {
   timeSavedMinutes,
   weeklyBudgetStatus,
   weeklySpent,
+  todaySummary,
+  DAILY_TARGET,
 } from './utils/skills';
 import { playStampSound, playScoreFanfare } from './utils/audio';
 
@@ -108,6 +112,7 @@ const DIET_RESTRICTIONS = ['多補蔬菜', '少油少鹽', '不吃辣', '不吃�
 
 const DIET_LOG_STORAGE_KEY = 'tfg_diet_logs_v1';
 const TAM_STORAGE_KEY = 'tfg_tam_surveys_v1';
+const DECISION_STORAGE_KEY = 'tfg_decisions_v1';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('guide');
@@ -144,6 +149,8 @@ export default function App() {
   // Module 4 & TAM [1][2][10]
   const [dietLogs, setDietLogs] = useState<DietLogEntry[]>([]);
   const [tamEntries, setTamEntries] = useState<TamSurveyEntry[]>([]);
+  const [decisions, setDecisions] = useState<DecisionEntry[]>([]);
+  const today = useMemo(() => todaySummary(dietLogs), [dietLogs]);
 
   // Modals & UI helpers
   const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
@@ -164,6 +171,13 @@ export default function App() {
       }
     } catch {
       setDietLogs(SEED_DIET_LOGS);
+    }
+
+    try {
+      const storedDecisions = localStorage.getItem(DECISION_STORAGE_KEY);
+      if (storedDecisions) setDecisions(JSON.parse(storedDecisions));
+    } catch {
+      // ignore
     }
 
     try {
@@ -345,6 +359,7 @@ export default function App() {
             restrictions: selectedRestrictions,
           },
           recentSummary,
+          todaySummary: today,
         }),
       });
 
@@ -400,7 +415,7 @@ export default function App() {
     }
   };
 
-  // Adopt one of the 3 recommendations into Module 4 Weekly Dashboard
+  // 選定一個推薦：只記下做決定花了多久（Skill 07），不寫進飲食日記；吃完再到「飲食紀錄」拍照記錄
   const handleAdoptOption = (opt: RecommendedOption) => {
     if (!result) return;
     const elapsedSeconds = Math.max(
@@ -408,37 +423,41 @@ export default function App() {
       Math.min(300, Math.round((Date.now() - sessionStartRef.current) / 1000))
     );
 
-    const newLog: DietLogEntry = {
+    const decision: DecisionEntry = {
       id: Date.now().toString(),
       timestamp: Date.now(),
-      selectedOptionTitle: opt.title,
-      detectedName: result.detectedName,
-      category: result.category,
+      title: opt.title,
       price: opt.estimatedPrice,
-      calories: opt.calories,
-      macros: opt.macros,
-      vegServings: result.macros.vegServings,
-      fruitServings: result.macros.fruitServings,
-      decisionSeconds: elapsedSeconds,
-      tone: currentTone,
-      imageUrl: imageSrc,
-      analysisResult: result,
-      isDemo: false,
+      seconds: elapsedSeconds,
     };
 
     setSelectedOptionId(opt.id);
-    setDietLogs((prev) => {
-      const updated = [newLog, ...prev.slice(0, 29)];
-      localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify(updated));
+    setDecisions((prev) => {
+      const updated = [decision, ...prev.slice(0, 49)];
+      localStorage.setItem(DECISION_STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
     playStampSound();
     const saved = timeSavedMinutes(elapsedSeconds);
     showToast(
-      `已記錄「${opt.title}」！本次僅花 ${elapsedSeconds} 秒完成決定，比一般人平均 15 分鐘省下 ${saved} 分鐘，成功對抗決策疲勞！`
+      `就決定吃「${opt.title}」！只花 ${elapsedSeconds} 秒，比一般人平均 15 分鐘省下 ${saved} 分鐘。吃完記得到「飲食紀錄」拍照記下來喔！`
     );
     // Skill 08: pop up the 3-second TAM micro-feedback right after choosing a meal.
     setTimeout(() => setIsTamOpen(true), 1800);
+  };
+
+  const saveMealRecord = (entry: DietLogEntry) => {
+    setDietLogs((prev) => {
+      const updated = [entry, ...prev.slice(0, 29)];
+      try {
+        localStorage.setItem(DIET_LOG_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        showToast('瀏覽器的儲存空間滿了，請刪除一些舊紀錄。');
+      }
+      return updated;
+    });
+    playStampSound();
+    showToast(`已記錄「${entry.detectedName}」，約 ${entry.calories} kcal。`);
   };
 
   const handlePlayTTS = async (
@@ -653,7 +672,7 @@ ${recsText}
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>我的飲食日記 ({dietLogs.length})</span>
+            <span>飲食紀錄 ({dietLogs.length})</span>
           </button>
         </div>
       </header>
@@ -661,8 +680,11 @@ ${recsText}
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {activeTab === 'dashboard' ? (
+          <>
+          <MealRecorder onSave={saveMealRecord} onError={showToast} />
           <WeeklyDashboard
             logs={dietLogs}
+            decisions={decisions}
             budgetMax={BUDGET_MAX[budget]}
             onDeleteOne={(id) => {
               const updated = dietLogs.filter((l) => l.id !== id);
@@ -682,11 +704,12 @@ ${recsText}
               if (entry.analysisResult) {
                 setResult(entry.analysisResult);
                 if (entry.imageUrl) setImageSrc(entry.imageUrl);
-                setCurrentTone(entry.tone);
+                if (entry.tone) setCurrentTone(entry.tone);
                 setActiveTab('guide');
               }
             }}
           />
+          </>
         ) : (
           <>
             {/* Tone Selector Banner */}
@@ -731,6 +754,65 @@ ${recsText}
                   })}
                 </div>
               </div>
+            </section>
+
+            {/* 今天還缺什麼：讀取今天的飲食紀錄，推薦時優先補上缺口 */}
+            <section className="bg-[#fffaf2]/90 border border-white/10 rounded-3xl p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h2 className="text-sm font-black text-white flex items-center gap-1.5">
+                  🥗 今天還缺什麼？
+                  <span className="text-[11px] font-normal text-slate-400">
+                    {today.meals > 0 ? `根據今天記錄的 ${today.meals} 餐` : '今天還沒有飲食紀錄'}
+                  </span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('dashboard')}
+                  className="text-xs text-emerald-300 hover:underline self-start sm:self-auto"
+                >
+                  {today.meals > 0 ? '查看飲食紀錄 →' : '去記錄吃過的餐點 →'}
+                </button>
+              </div>
+              {today.meals === 0 ? (
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  先到「飲食紀錄」拍下今天吃過的東西，我就能算出你今天還缺哪些營養，推薦下一餐時幫你補上。
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs text-slate-300 mb-3">今天吃了：{today.foods.join('、')}</p>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+                    {[
+                      { label: '熱量', now: today.calories, target: DAILY_TARGET.calories, unit: 'kcal', color: 'bg-pink-400' },
+                      { label: '蛋白質', now: today.protein, target: DAILY_TARGET.protein, unit: 'g', color: 'bg-cyan-400' },
+                      { label: '蔬菜', now: today.vegServings, target: DAILY_TARGET.vegServings, unit: '份', color: 'bg-emerald-400' },
+                      { label: '水果', now: today.fruitServings, target: DAILY_TARGET.fruitServings, unit: '份', color: 'bg-amber-400' },
+                    ].map((item) => (
+                      <div key={item.label} className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+                        <div className="flex justify-between text-[11px] text-slate-400 mb-1">
+                          <span className="font-bold">{item.label}</span>
+                          <span className="font-mono">
+                            {item.now} / {item.target} {item.unit}
+                          </span>
+                        </div>
+                        <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${item.color}`}
+                            style={{ width: `${Math.min(100, Math.round((item.now / item.target) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {today.gaps.map((g) => (
+                      <span key={g} className="text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                        {g}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-2">按下「啟動導覽員」後，推薦的 3 個選擇會優先幫你補上這些。</p>
+                </>
+              )}
             </section>
 
             {/* Two-Column Interactive Workspace */}
@@ -1274,7 +1356,7 @@ ${recsText}
                                   }`}
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>{isAdopted ? '已採納並記錄！' : '就決定吃這餐（記錄）'}</span>
+                                  <span>{isAdopted ? '就決定是它了！' : '就決定吃這個'}</span>
                                 </button>
                               </div>
                             </div>
@@ -1288,7 +1370,7 @@ ${recsText}
                           onClick={() => setActiveTab('dashboard')}
                           className="text-xs text-emerald-300 hover:underline flex items-center gap-1.5"
                         >
-                          <BarChart3 className="w-3.5 h-3.5" /> 前往「週飲食紀錄儀表板」查看趨勢
+                          <BarChart3 className="w-3.5 h-3.5" /> 吃完後到「飲食紀錄」拍照記下來
                         </button>
                         <button
                           type="button"

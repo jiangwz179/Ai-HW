@@ -18,10 +18,11 @@ import {
   CheckCircle2,
   Eye,
 } from 'lucide-react';
-import { DietLogEntry } from '../types';
+import { DecisionEntry, DietLogEntry } from '../types';
 
 interface WeeklyDashboardProps {
   logs: DietLogEntry[];
+  decisions?: DecisionEntry[];
   budgetMax?: number;
   onDeleteOne: (id: string) => void;
   onClearAll: () => void;
@@ -31,6 +32,7 @@ interface WeeklyDashboardProps {
 
 export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
   logs,
+  decisions = [],
   budgetMax = 150,
   onDeleteOne,
   onClearAll,
@@ -43,7 +45,6 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
         avgPrice: 0,
         totalSpend: 0,
         avgCalories: 0,
-        avgDecisionSeconds: 0,
         avgVegServings: 0,
         avgFruitServings: 0,
         vegTargetRate: 0,
@@ -54,7 +55,6 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
 
     const totalSpend = logs.reduce((acc, item) => acc + item.price, 0);
     const totalCal = logs.reduce((acc, item) => acc + item.calories, 0);
-    const totalSec = logs.reduce((acc, item) => acc + item.decisionSeconds, 0);
     const totalVeg = logs.reduce((acc, item) => acc + item.vegServings, 0);
     const totalFruit = logs.reduce((acc, item) => acc + (item.fruitServings || 0), 0);
 
@@ -70,7 +70,6 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
       avgPrice: Math.round(totalSpend / logs.length),
       totalSpend,
       avgCalories: Math.round(totalCal / logs.length),
-      avgDecisionSeconds: Math.round(totalSec / logs.length),
       avgVegServings: Number((totalVeg / logs.length).toFixed(1)),
       avgFruitServings: Number((totalFruit / logs.length).toFixed(1)),
       vegTargetRate: Math.round((vegGoodCount / logs.length) * 100),
@@ -82,6 +81,11 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
       },
     };
   }, [logs]);
+
+  // Skill 07：決策時間來自「今天吃什麼」選定推薦的紀錄（和飲食日記分開）
+  const avgDecisionSeconds = decisions.length
+    ? Math.round(decisions.reduce((a, d) => a + d.seconds, 0) / decisions.length)
+    : 0;
 
   // Skill 06: weekly budget light (budget max × 7)
   const week = weeklyBudgetStatus(weeklySpent(logs), budgetMax);
@@ -147,13 +151,13 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-3xl font-display font-black text-cyan-300">
-              {stats.avgDecisionSeconds || '--'}
+              {avgDecisionSeconds || '--'}
             </span>
             <span className="text-xs text-slate-400">秒 / 餐</span>
           </div>
-          {stats.avgDecisionSeconds > 0 && (
+          {avgDecisionSeconds > 0 && (
             <p className="text-[11px] font-bold text-emerald-300 mt-1.5">
-              比一般人平均 15 分鐘省下 {timeSavedMinutes(stats.avgDecisionSeconds)} 分鐘 / 餐
+              比一般人平均 15 分鐘省下 {timeSavedMinutes(avgDecisionSeconds)} 分鐘 / 餐
             </p>
           )}
           <p className="text-[11px] text-slate-500 mt-1">
@@ -239,7 +243,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
 
           {recentChartLogs.length === 0 ? (
             <div className="h-52 flex flex-col items-center justify-center text-slate-500 text-xs">
-              <p>尚無外食紀錄，請至「AI 飲食決策導覽」選擇餐點並記錄！</p>
+              <p>還沒有紀錄，在上方拍下你吃的第一餐吧！</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -324,7 +328,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
               {logs.length === 0
                 ? '開始記錄您的第一餐，系統將自動追蹤您是否補足蔬菜與控制單餐預算！'
                 : stats.avgVegServings >= 1.5
-                ? `很棒！您近期平均每餐攝取 ${stats.avgVegServings} 份蔬菜，明顯優於多數職場外食族，且決策耗時平均僅 ${stats.avgDecisionSeconds} 秒！`
+                ? `很棒！您近期平均每餐攝取 ${stats.avgVegServings} 份蔬菜，明顯優於多數職場外食族${avgDecisionSeconds ? `，且決定吃什麼平均只花 ${avgDecisionSeconds} 秒` : ''}！`
                 : `目前平均每餐蔬菜為 ${stats.avgVegServings} 份（水果 ${stats.avgFruitServings} 份），下次點便當或麵食時可試著採納「加點燙青菜或飯後一顆芭樂」的小建議。`}
             </p>
           </div>
@@ -383,7 +387,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
                         {entry.selectedOptionTitle}
                       </h4>
                       <p className="text-[11px] text-slate-400">
-                        P {entry.macros.protein}g / C {entry.macros.carbs}g / F {entry.macros.fat}g · 蔬菜 {entry.vegServings} 份 · 決策 {entry.decisionSeconds} 秒
+                        P {entry.macros.protein}g / C {entry.macros.carbs}g / F {entry.macros.fat}g · 蔬菜 {entry.vegServings} 份 · 水果 {entry.fruitServings} 份
                       </p>
                     </div>
                   </div>
