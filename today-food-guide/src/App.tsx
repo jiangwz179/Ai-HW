@@ -349,7 +349,7 @@ export default function App() {
       });
 
       if (!response.ok) {
-        throw new Error('伺服器分析連線異常');
+        throw new Error(`伺服器分析連線異常（${response.status}）`);
       }
 
       const data: AnalysisResult = await response.json();
@@ -380,7 +380,7 @@ export default function App() {
       showToast(
         err?.name === 'AbortError'
           ? 'AI 想太久了，請再按一次試試看，或換一張比較清楚的照片。'
-          : 'AI 連線暫時不穩，請確認網路狀態後再試一次。'
+          : `AI 連線暫時不穩，請稍後再試一次。${err?.message ? `（${err.message}）` : ''}`
       );
     } finally {
       clearTimeout(abortTimer);
