@@ -1,8 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Upload, Loader2, CheckCircle2, Pencil, X } from 'lucide-react';
-import { AnalysisResult, DietLogEntry } from '../types';
+import { AnalysisResult, DietLogEntry, MealType } from '../types';
 import { CameraModal } from './CameraModal';
 import { readFileAsDataUrl, resizeImage } from '../utils/image';
+import { ImageCropper } from './ImageCropper';
+import { MealTypePicker } from './EntryEditor';
+import { guessMealType } from '../utils/skills';
 
 interface MealRecorderProps {
   onSave: (entry: DietLogEntry) => void;
@@ -22,6 +25,8 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
   const [name, setName] = useState('');
   const [price, setPrice] = useState(0);
   const [calories, setCalories] = useState(0);
+  const [mealType, setMealType] = useState<MealType>(guessMealType());
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
   const reset = () => {
     setPhoto('');
@@ -29,6 +34,7 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
     setName('');
     setPrice(0);
     setCalories(0);
+    setMealType(guessMealType());
   };
 
   const analyze = async (dataUrl: string) => {
@@ -74,7 +80,7 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) return onError('請上傳照片檔案（JPG、PNG 等）');
-    analyze(await readFileAsDataUrl(file));
+    setCropSrc(await readFileAsDataUrl(file));
   };
 
   const save = async () => {
@@ -84,6 +90,7 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
     onSave({
       id: Date.now().toString(),
       timestamp: Date.now(),
+      mealType: mealType.trim() || '其他',
       selectedOptionTitle: title,
       detectedName: title,
       category: result.category,
@@ -158,6 +165,12 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
           {result && !isAnalyzing && (
             <div className="space-y-3">
               <div>
+                <span className="text-[11px] text-slate-400">這是哪一餐？</span>
+                <div className="mt-1">
+                  <MealTypePicker value={mealType} onChange={setMealType} />
+                </div>
+              </div>
+              <div>
                 <label className="text-[11px] text-slate-400 flex items-center gap-1">
                   <Pencil className="w-3 h-3" /> 菜名（認錯了可以直接改）
                 </label>
@@ -203,12 +216,21 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
         </div>
       )}
 
+      <ImageCropper
+        src={cropSrc}
+        aspect={1}
+        onCancel={() => setCropSrc(null)}
+        onConfirm={(dataUrl) => {
+          setCropSrc(null);
+          analyze(dataUrl);
+        }}
+      />
       <CameraModal
         isOpen={isCameraOpen}
         onClose={() => setIsCameraOpen(false)}
         onCapture={(b64, mime) => {
           setIsCameraOpen(false);
-          analyze(`data:${mime};base64,${b64}`);
+          setCropSrc(`data:${mime};base64,${b64}`);
         }}
       />
     </section>

@@ -17,8 +17,8 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // 1. Multimodal Food & Menu Analysis + 3-Option Recommendation API
 app.post('/api/analyze-food', async (req, res) => {
-  const { imageBase64 } = req.body || {};
-  if (!imageBase64) {
+  const { imageBase64, mode } = req.body || {};
+  if (!imageBase64 && mode !== 'suggest') {
     return res.status(400).json({ error: '請提供餐點或菜單照片數據' });
   }
 

@@ -2,6 +2,7 @@ import {
   lightClass,
   lightEmoji,
   timeSavedMinutes,
+  guessMealType,
   weeklyBudgetStatus,
   weeklySpent,
 } from '../utils/skills';
@@ -17,14 +18,17 @@ import {
   Sparkles,
   CheckCircle2,
   Eye,
+  Pencil,
 } from 'lucide-react';
 import { DecisionEntry, DietLogEntry } from '../types';
+import { WeeklyReport } from './WeeklyReport';
 
 interface WeeklyDashboardProps {
   logs: DietLogEntry[];
   decisions?: DecisionEntry[];
   budgetMax?: number;
   onDeleteOne: (id: string) => void;
+  onEdit?: (entry: DietLogEntry) => void;
   onClearAll: () => void;
   onRestoreDemo: () => void;
   onInspectLog: (entry: DietLogEntry) => void;
@@ -35,6 +39,7 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
   decisions = [],
   budgetMax = 150,
   onDeleteOne,
+  onEdit,
   onClearAll,
   onRestoreDemo,
   onInspectLog,
@@ -139,6 +144,8 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
           )}
         </div>
       </div>
+
+      <WeeklyReport logs={logs} dailyBudget={budgetMax} />
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -373,6 +380,9 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                          {entry.mealType || guessMealType(entry.timestamp)}
+                        </span>
                         <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
                           {entry.category}
                         </span>
@@ -407,6 +417,18 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">回看</span>
+                      </button>
+                    )}
+
+                    {onEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(entry)}
+                        className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs flex items-center gap-1 transition"
+                        title="修改這筆紀錄"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">修改</span>
                       </button>
                     )}
 

@@ -84,9 +84,14 @@ export interface GuideToneProfile {
   manifesto: string;
 }
 
+/** 早餐、午餐、晚餐、點心、宵夜，或使用者在「其他」自己填的名稱 */
+export type MealType = string;
+
 export interface DietLogEntry {
   id: string;
   timestamp: number;
+  /** 哪一餐：早餐、午餐、晚餐、點心、宵夜 */
+  mealType?: MealType;
   selectedOptionTitle: string;
   detectedName: string;
   category: string;
