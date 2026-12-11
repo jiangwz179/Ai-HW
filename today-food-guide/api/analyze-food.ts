@@ -1,4 +1,4 @@
-import { analyzeFoodWithGemini } from '../lib/geminiService';
+import { analyzeFoodWithGemini } from '../lib/geminiService.js';
 
 export default async function handler(
   req: { method?: string; body?: any },
