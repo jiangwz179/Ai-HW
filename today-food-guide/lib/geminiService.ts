@@ -23,6 +23,19 @@ export interface TtsPayload {
   tone?: 'dietitian' | 'partner' | 'frank';
 }
 
+const MODEL_CANDIDATES = [
+  process.env.GEMINI_MODEL,
+  'gemini-3.8-flash',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+].filter((m, i, arr): m is string => !!m && arr.indexOf(m) === i);
+
+const isRetryable = (err: any) => {
+  const msg = String(err?.message || err || '');
+  const status = err?.status ?? err?.code;
+  return [404, 429, 500, 503].includes(Number(status)) || /UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|high demand|overloaded/i.test(msg);
+};
+
 const getAiClient = () => {
   return new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
@@ -433,8 +446,9 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error('AI 回應逾時')), 45000)
     );
-    const response = await Promise.race([timeout, ai.models.generateContent({
-      model: 'gemini-3.8-flash',
+    // 主要模型忙線（503）或額度滿（429）時，自動換備用模型重試
+    const callModel = (model: string) => ai.models.generateContent({
+      model,
       contents: {
         parts: [
           {
@@ -562,7 +576,23 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
           ],
         },
       },
-    })]);
+    });
+    const generateWithRetry = async () => {
+      let lastError: any;
+      for (const model of MODEL_CANDIDATES) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            return await callModel(model);
+          } catch (err: any) {
+            lastError = err;
+            if (!isRetryable(err)) throw err;
+            await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+          }
+        }
+      }
+      throw lastError;
+    };
+    const response = await Promise.race([timeout, generateWithRetry()]);
 
     const text = response.text;
     if (!text) {
@@ -580,6 +610,13 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
     return parsed;
   } catch (error: any) {
     console.error('[Gemini Analysis Error]:', error);
+    // 使用者自己拍的照片：不要拿示範結果冒充，直接告訴使用者稍後再試
+    if (!(payload.mimeType || '').includes('svg')) {
+      const busy = isRetryable(error) || String(error?.message || '').includes('逾時');
+      throw new Error(
+        busy ? 'AI 目前太忙了，請過幾秒再按一次「啟動導覽員」。' : 'AI 暫時無法分析這張照片，請換一張清楚一點的照片，或稍後再試。'
+      );
+    }
     const fallback = getFallbackAnalysis(payload);
     return {
       ...fallback,
