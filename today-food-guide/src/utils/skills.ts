@@ -1,6 +1,6 @@
 // Skill 06 (budget-cp-evaluator) and Skill 07 (decision-time-tracker) helpers.
 // See skills/06-budget-cp-evaluator/SKILL.md and skills/07-decision-time-tracker/SKILL.md.
-import type { BudgetRangeId, DietLogEntry } from '../types';
+import type { BudgetRangeId, DietLogEntry, TodaySummary } from '../types';
 
 export const BUDGET_MAX: Record<BudgetRangeId, number> = {
   under100: 100,
@@ -64,3 +64,46 @@ export const lightClass = (light: BudgetLight) =>
 
 export const lightEmoji = (light: BudgetLight) =>
   light === '綠燈安全' ? '🟢' : light === '黃燈提醒' ? '🟡' : '🔴';
+
+// 每日建議量（成人外食族的簡化版，參考國健署每日飲食指南）
+export const DAILY_TARGET = {
+  calories: 1800,
+  protein: 60,
+  vegServings: 3,
+  fruitServings: 2,
+};
+
+const isToday = (ts: number) => {
+  const d = new Date(ts);
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+};
+
+/** 把今天記錄的餐點加總，算出還缺哪些營養，讓「今天吃什麼」推薦下一餐時可以補上 */
+export function todaySummary(logs: DietLogEntry[]): TodaySummary {
+  const today = logs.filter((l) => isToday(l.timestamp));
+  const sum = (f: (l: DietLogEntry) => number) =>
+    Math.round(today.reduce((a, l) => a + (f(l) || 0), 0) * 10) / 10;
+  const s = {
+    meals: today.length,
+    foods: today.map((l) => l.detectedName),
+    calories: Math.round(sum((l) => l.calories)),
+    protein: Math.round(sum((l) => l.macros.protein)),
+    carbs: Math.round(sum((l) => l.macros.carbs)),
+    fat: Math.round(sum((l) => l.macros.fat)),
+    vegServings: sum((l) => l.vegServings),
+    fruitServings: sum((l) => l.fruitServings),
+  };
+  const gaps: string[] = [];
+  const vegLeft = Math.round((DAILY_TARGET.vegServings - s.vegServings) * 10) / 10;
+  const fruitLeft = Math.round((DAILY_TARGET.fruitServings - s.fruitServings) * 10) / 10;
+  const proteinLeft = DAILY_TARGET.protein - s.protein;
+  const calLeft = DAILY_TARGET.calories - s.calories;
+  if (vegLeft > 0) gaps.push(`蔬菜還差 ${vegLeft} 份`);
+  if (fruitLeft > 0) gaps.push(`水果還差 ${fruitLeft} 份`);
+  if (proteinLeft > 0) gaps.push(`蛋白質還差約 ${proteinLeft} g`);
+  if (calLeft > 0) gaps.push(`熱量還有約 ${calLeft} kcal 的空間`);
+  else gaps.push(`熱量已超過建議 ${-calLeft} kcal，下一餐吃清淡一點`);
+  if (s.meals > 0 && s.fat * 9 > s.calories * 0.35) gaps.push('今天油脂偏多，下一餐少油');
+  return { ...s, gaps };
+}

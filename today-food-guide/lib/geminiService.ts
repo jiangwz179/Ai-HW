@@ -3,6 +3,8 @@ import { GoogleGenAI, Type } from '@google/genai';
 export interface AnalyzeFoodPayload {
   imageBase64?: string;
   mimeType?: string;
+  /** decide = 幫我決定吃什麼（菜單 → 3 個推薦）；record = 記錄我已經吃的這一餐（辨識照片中的食物） */
+  mode?: 'decide' | 'record';
   notes?: string;
   tone?: 'dietitian' | 'partner' | 'frank';
   context?: {
@@ -10,6 +12,15 @@ export interface AnalyzeFoodPayload {
     timeLabel?: string;
     motives?: string[];
     restrictions?: string[];
+  };
+  todaySummary?: {
+    meals?: number;
+    foods?: string[];
+    calories?: number;
+    protein?: number;
+    vegServings?: number;
+    fruitServings?: number;
+    gaps?: string[];
   };
   recentSummary?: {
     avgPrice?: number;
@@ -406,7 +417,14 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
       notes = '',
       context = {},
       recentSummary = {},
+      mode = 'decide',
+      todaySummary,
     } = payload;
+    const todayLine =
+      todaySummary && todaySummary.meals
+        ? `- 今天已經吃了 ${todaySummary.meals} 餐：${(todaySummary.foods || []).join('、')}（共約 ${todaySummary.calories} kcal、蛋白質 ${todaySummary.protein} g、蔬菜 ${todaySummary.vegServings} 份、水果 ${todaySummary.fruitServings} 份）
+- 今天還缺：${(todaySummary.gaps || []).join('、')}。請讓 3 個推薦優先補上這些缺口，並在 reason 裡說明補了什麼。`
+        : '- 今天還沒有任何飲食紀錄。';
 
     const systemInstruction = `
 你是【今日食光導覽員】——一位結合「決策科學（克服選擇過載）」、「數位輕推（Digital Nudging）」與「國健署我的餐盤營養識讀」的多模態 AI 外食決策與營養導覽顧問。
@@ -437,10 +455,17 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
 - 選食動機／心情：${context.motives?.join('、') || '兼顧飽足與健康'}
 - 飲食限制／忌口：${context.restrictions?.join('、') || '無特別限制'}
 - 語音或文字補充：「${notes || '（未填寫文字補充，請直接依照片內容進行專業辨識與推薦）'}」
+${todayLine}
 - 過去一週飲食摘要：平均單餐花費約 ${recentSummary.avgPrice || 135} 元、平均每餐蔬菜約 ${recentSummary.avgVegServings || 1.1} 份、近期吃過：${recentSummary.recentFoods?.join('、') || '便當、麵食'}
 
 請分析這張照片並嚴格輸出包含 3 個精準推薦選項的 JSON 導覽報告。
-`;
+${mode === 'record' ? `
+【重要：這次是「飲食紀錄」】使用者拍的是他「已經吃了／正要吃」的這一餐，要把它記進飲食日記。
+- inputKind 請填 meal。
+- detectedName 必須是照片裡「實際看到的食物」的具體名稱（例如「牛肉麵＋燙青菜」），不要寫成推薦的餐點，也不要寫籠統的「健康餐盒」。看不清楚時請寫你最有把握的猜測。
+- estimatedPrice、calories、macros、myPlateCheck 都只估算照片中這一份食物。
+- summary 與 verdict 請針對這一餐吃得怎麼樣給回饋；recommendations 改成「下一餐可以怎麼補」的 3 個建議。
+` : ''}`;
 
     // 超過 45 秒就改用離線範例回應，避免畫面一直轉圈（Vercel 函式也有執行時間上限）
     const timeout = new Promise<never>((_, reject) =>
