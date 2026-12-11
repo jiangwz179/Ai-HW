@@ -216,7 +216,7 @@ export default function App() {
       // ignore
     }
 
-    loadPresetSample('chickenBento');
+    // 一開始不預先載入範例，文字框和照片都是空的，由使用者自己選
   }, []);
 
   const persistLocal = (logs: DietLogEntry[]) => {
@@ -329,6 +329,21 @@ export default function App() {
       recentFoods: dietLogs.slice(0, 3).map((d) => d.detectedName),
     };
   }, [dietLogs]);
+
+  // 文字框不預填內容；提示文字跟著使用者目前的選擇變
+  const notesPlaceholder = useMemo(() => {
+    const budgetLabel = BUDGET_OPTIONS.find((b) => b.id === budget)?.label || '';
+    const timeLabel = TIME_OPTIONS.find((t) => t.id === timeConstraint)?.label || '';
+    const parts = [`預算 ${budgetLabel}`, `時間 ${timeLabel}`];
+    if (selectedMotives.length) parts.push(`想要${selectedMotives.join('、')}`);
+    if (selectedRestrictions.length) parts.push(selectedRestrictions.join('、'));
+    const chosen = `你目前選了：${parts.join('，')}。`;
+    const extra =
+      inputMode === 'nophoto'
+        ? '還想補充什麼可以打字或按麥克風說，例如附近有哪些店、想吃熱的或冷的。'
+        : '還想補充什麼可以打字或按麥克風說，例如菜單上有沒有想避開的東西。';
+    return `${chosen}${extra}`;
+  }, [budget, timeConstraint, selectedMotives, selectedRestrictions, inputMode]);
 
   const loadPresetSample = (key: string) => {
     const sample = sampleFoods[key];
@@ -1103,7 +1118,7 @@ ${recsText}
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value.slice(0, 220))}
-                      placeholder="點擊右下角麥克風說出需求，例如：「預算150元內，今天加班很累想吃熱的，不想太油想補青菜...」"
+                      placeholder={notesPlaceholder}
                       className="w-full bg-slate-900/90 border border-slate-700 rounded-2xl p-3 pr-20 text-xs sm:text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400 transition resize-none"
                     />
                     <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
@@ -1278,7 +1293,7 @@ ${recsText}
                     </div>
                     <h3 className="text-lg font-black text-white">準備好告別「不知道吃什麼」了嗎？</h3>
                     <p className="text-xs text-slate-400 max-w-md mt-2 leading-relaxed">
-                      左側已載入台灣外食範例！確認預算、心情與忌口後點擊「啟動導覽員」，AI 將為您完成熱量與三大營養素估算，並幫你挑出 <strong className="text-cyan-300">3 個推薦選項</strong>。
+                      選好預算、時間和心情，拍一張菜單，或切換到「還沒決定餐廳」，再按「啟動導覽員」，我會幫你挑出 <strong className="text-cyan-300">3 個推薦選項</strong>。
                     </p>
                     <div className="mt-6 grid grid-cols-2 gap-2.5 text-left max-w-md w-full">
                       <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300">
