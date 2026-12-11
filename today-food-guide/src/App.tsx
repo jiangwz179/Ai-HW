@@ -43,6 +43,15 @@ import { CameraModal } from './components/CameraModal';
 import { WeeklyDashboard } from './components/WeeklyDashboard';
 import { LiteraturePanel } from './components/LiteraturePanel';
 import { TamSurveyModal } from './components/TamSurveyModal';
+import {
+  BUDGET_MAX,
+  cpScore,
+  lightClass,
+  lightEmoji,
+  timeSavedMinutes,
+  weeklyBudgetStatus,
+  weeklySpent,
+} from './utils/skills';
 import { playStampSound, playScoreFanfare } from './utils/audio';
 
 type ActiveTab = 'guide' | 'dashboard' | 'literature';
@@ -392,7 +401,12 @@ export default function App() {
       return updated;
     });
     playStampSound();
-    showToast(`已記錄「${opt.title}」（本次決策僅耗時 ${elapsedSeconds} 秒），可至儀表板查看週趨勢！`);
+    const saved = timeSavedMinutes(elapsedSeconds);
+    showToast(
+      `已記錄「${opt.title}」！本次僅花 ${elapsedSeconds} 秒完成決定，比問卷平均 15 分鐘省下 ${saved} 分鐘，成功對抗決策疲勞！`
+    );
+    // Skill 08: pop up the 3-second TAM micro-feedback right after choosing a meal.
+    setTimeout(() => setIsTamOpen(true), 1800);
   };
 
   const handlePlayTTS = async (
@@ -629,6 +643,7 @@ ${recsText}
         {activeTab === 'dashboard' ? (
           <WeeklyDashboard
             logs={dietLogs}
+            budgetMax={BUDGET_MAX[budget]}
             onDeleteOne={(id) => {
               const updated = dietLogs.filter((l) => l.id !== id);
               setDietLogs(updated);
@@ -1163,6 +1178,14 @@ ${recsText}
                       <div className="space-y-3">
                         {result.recommendations.map((opt, idx) => {
                           const isAdopted = selectedOptionId === opt.id;
+                          // Skill 06: CP score + weekly budget light
+                          const budgetMax = BUDGET_MAX[budget];
+                          const cp = cpScore(opt.estimatedPrice, budgetMax, opt.calories, opt.macros.protein);
+                          const diff = budgetMax - opt.estimatedPrice;
+                          const week = weeklyBudgetStatus(
+                            weeklySpent(dietLogs) + (isAdopted ? 0 : opt.estimatedPrice),
+                            budgetMax
+                          );
                           return (
                             <div
                               key={opt.id}
@@ -1191,6 +1214,9 @@ ${recsText}
                                   <span className="text-[11px] font-mono px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">
                                     契合度 {opt.matchScore}%
                                   </span>
+                                  <span className="text-[11px] font-mono px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300">
+                                    CP 值 {cp} 分
+                                  </span>
                                 </div>
                               </div>
 
@@ -1198,6 +1224,18 @@ ${recsText}
                                 <strong className="text-white">推薦原因：</strong>
                                 {opt.reason}
                               </p>
+
+                              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                                <span className={`px-2 py-0.5 rounded-lg border font-bold ${lightClass(week.light)}`}>
+                                  {lightEmoji(week.light)} 本週餐費{week.light}
+                                </span>
+                                <span className="text-slate-300">
+                                  {diff >= 0
+                                    ? `比預算上限 ${budgetMax} 元省下 ${diff} 元`
+                                    : `超出預算上限 ${budgetMax} 元 ${-diff} 元`}
+                                  ；吃這餐後本週已花 ${week.spent} / ${week.weeklyBudget}
+                                </span>
+                              </div>
 
                               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 text-[11px] text-cyan-200 leading-relaxed">
                                 <strong>📖 我的餐盤・營養識讀：</strong>

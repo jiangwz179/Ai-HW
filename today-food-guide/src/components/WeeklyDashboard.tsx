@@ -1,3 +1,10 @@
+import {
+  lightClass,
+  lightEmoji,
+  timeSavedMinutes,
+  weeklyBudgetStatus,
+  weeklySpent,
+} from '../utils/skills';
 import React, { useMemo } from 'react';
 import {
   BarChart3,
@@ -15,6 +22,7 @@ import { DietLogEntry } from '../types';
 
 interface WeeklyDashboardProps {
   logs: DietLogEntry[];
+  budgetMax?: number;
   onDeleteOne: (id: string) => void;
   onClearAll: () => void;
   onRestoreDemo: () => void;
@@ -23,6 +31,7 @@ interface WeeklyDashboardProps {
 
 export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
   logs,
+  budgetMax = 150,
   onDeleteOne,
   onClearAll,
   onRestoreDemo,
@@ -73,6 +82,9 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
       },
     };
   }, [logs]);
+
+  // Skill 06: weekly budget light (budget max × 7)
+  const week = weeklyBudgetStatus(weeklySpent(logs), budgetMax);
 
   const maxCal = useMemo(
     () => Math.max(800, ...logs.map((item) => item.calories)),
@@ -139,7 +151,12 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
             </span>
             <span className="text-xs text-slate-400">秒 / 餐</span>
           </div>
-          <p className="text-[11px] text-slate-500 mt-1.5">
+          {stats.avgDecisionSeconds > 0 && (
+            <p className="text-[11px] font-bold text-emerald-300 mt-1.5">
+              比問卷平均 15 分鐘省下 {timeSavedMinutes(stats.avgDecisionSeconds)} 分鐘 / 餐
+            </p>
+          )}
+          <p className="text-[11px] text-slate-500 mt-1">
             前期問卷 94.7% 受訪者耗時 5–30 分鐘；收斂為 3 選項大幅縮短選餐時間 [4]。
           </p>
         </div>
@@ -157,7 +174,15 @@ export const WeeklyDashboard: React.FC<WeeklyDashboardProps> = ({
             </span>
             <span className="text-xs text-slate-400">累計 ${stats.totalSpend}</span>
           </div>
-          <p className="text-[11px] text-slate-500 mt-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
+            <span className={`px-2 py-0.5 rounded-lg border font-bold ${lightClass(week.light)}`}>
+              {lightEmoji(week.light)} 本週{week.light}
+            </span>
+            <span className="text-slate-400">
+              本週已花 ${week.spent} / ${week.weeklyBudget}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-1">
             {stats.avgPrice <= 200
               ? '穩定控制在多數外食族 100–200 元核心預算區間內。'
               : '近期均價略高於 200 元，可優先採納「高 CP 選項」平衡。'}
