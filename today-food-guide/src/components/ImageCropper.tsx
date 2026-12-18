@@ -91,7 +91,7 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({ src, aspect = 4 / 3,
     const sy = -pos.y / scale;
     const sw = frame.w / scale;
     const sh = frame.h / scale;
-    const outW = Math.round(Math.min(1280, sw));
+    const outW = Math.round(Math.min(1024, sw));
     const outH = Math.round(outW / aspect);
     const img = new Image();
     img.onload = () => {
@@ -108,7 +108,7 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({ src, aspect = 4 / 3,
 
   const useWhole = async () => {
     if (!src) return;
-    onConfirm(await resizeImage(src, 1280));
+    onConfirm(await resizeImage(src, 1024));
   };
 
   if (!src) return null;

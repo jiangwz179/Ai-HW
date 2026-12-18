@@ -38,7 +38,7 @@ export const MealRecorder: React.FC<MealRecorderProps> = ({ onSave, onError }) =
   };
 
   const analyze = async (dataUrl: string) => {
-    const small = await resizeImage(dataUrl, 1280);
+    const small = await resizeImage(dataUrl, 1024);
     setPhoto(small);
     setResult(null);
     setIsAnalyzing(true);
