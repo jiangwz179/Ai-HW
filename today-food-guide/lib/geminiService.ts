@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 export interface AnalyzeFoodPayload {
   imageBase64?: string;
@@ -419,6 +419,7 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
       recentSummary = {},
       mode = 'decide',
       todaySummary,
+      tone = 'dietitian',
     } = payload;
     const todayLine =
       todaySummary && todaySummary.meals
@@ -439,10 +440,11 @@ export async function analyzeFoodWithGemini(payload: AnalyzeFoodPayload) {
 3. 每個推薦選項都必須附上一句簡短實用的「我的餐盤／營養識讀小知識」，讓使用者在選餐時順便學習。
 4. 嚴格輸出符合 schema 的繁體中文 JSON。
 4-1. 所有給使用者看的文字（summary、verdict、badge、reason、nutritionTip、actionHint、voiceScripts 等）都要像一般美食 App 的親切口吻，不要出現學術名詞（如數位輕推、選擇過載、認知減負、決策疲勞）、模組編號或文獻引註編號（如 [4]）。
-5. voiceScripts 必須為三種導覽語氣分別撰寫 80-130 字的語音播報稿：
+5. voiceScripts 只需要為使用者「目前選的語氣」寫一段 60-90 字的語音播報稿，另外兩個語氣填空字串 ""（節省時間）：
    - dietitian: 溫和專業的「營養識讀夥伴」
    - partner: 溫暖體貼的「日常陪伴顧問」
    - frank: 直白犀利、幽默吐槽但實用的「效率決策督察」
+6. 為了讓使用者快點看到結果，所有文字都要精簡：summary、verdict 各 1-2 句，reason、nutritionTip、actionHint 各 1 句。
 `;
 
     const cleanMimeType = mimeType.includes('svg') ? 'image/png' : mimeType;
@@ -459,6 +461,7 @@ ${todayLine}
 - 過去一週飲食摘要：平均單餐花費約 ${recentSummary.avgPrice || 135} 元、平均每餐蔬菜約 ${recentSummary.avgVegServings || 1.1} 份、近期吃過：${recentSummary.recentFoods?.join('、') || '便當、麵食'}
 
 請分析這張照片並嚴格輸出包含 3 個精準推薦選項的 JSON 導覽報告。
+目前選的語氣：${tone}（voiceScripts 只寫 ${tone}，其他兩個填 ""）。
 ${mode === 'record' ? `
 【重要：這次是「飲食紀錄」】使用者拍的是他「已經吃了／正要吃」的這一餐，要把它記進飲食日記。
 - inputKind 請填 meal。
@@ -478,7 +481,22 @@ ${mode === 'record' ? `
       setTimeout(() => reject(new Error('AI 回應逾時')), 45000)
     );
     // 主要模型忙線（503）或額度滿（429）時，自動換備用模型重試
-    const callModel = (model: string) => ai.models.generateContent({
+    // 這類「看照片估算＋產生 JSON」不需要長時間推理，把思考層級調到最低可以快很多；
+    // 如果某個模型不支援這個設定（回 400），就自動改用預設設定再試一次
+    let useMinimalThinking = true;
+    const callModel = async (model: string): Promise<any> => {
+      try {
+        return await callModelOnce(model, useMinimalThinking);
+      } catch (err: any) {
+        const msg = String(err?.message || '');
+        if (useMinimalThinking && (Number(err?.status ?? err?.code) === 400 || /thinking/i.test(msg)) && /thinking|INVALID_ARGUMENT/i.test(msg)) {
+          useMinimalThinking = false;
+          return callModelOnce(model, false);
+        }
+        throw err;
+      }
+    };
+    const callModelOnce = (model: string, minimalThinking: boolean) => ai.models.generateContent({
       model,
       contents: {
         parts: [
@@ -497,6 +515,7 @@ ${mode === 'record' ? `
       },
       config: {
         systemInstruction,
+        ...(minimalThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -627,7 +646,9 @@ ${mode === 'record' ? `
       }
       throw lastError;
     };
+    const startedAt = Date.now();
     const response = await Promise.race([timeout, generateWithRetry()]);
+    console.log(`[Gemini] ${mode} 分析完成，花了 ${((Date.now() - startedAt) / 1000).toFixed(1)} 秒（minimal thinking: ${useMinimalThinking}）`);
 
     const text = response.text;
     if (!text) {
